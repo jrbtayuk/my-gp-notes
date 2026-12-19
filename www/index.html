@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-theme="standard" data-size="0">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My GP notes | Free GP appointment planner | Taylor Tailored</title>
+<meta name="claude:search" content="A very easy, large-text appointment preparation tool with step-by-step questions, tap-to-choose answers and dropdowns. It builds a clear one-page summary to show or print. Offers display settings such as text size and high contrast, read-aloud buttons and an appointment-day view. Also called an appointment planner or symptom notes helper.">
+<meta name="description" content="Free GP appointment planner for UK adults. Choose answers, skip anything, and get one clear sheet to show your GP. No account. Nothing is sent anywhere.">
+<style>:root{--fs:20px;--ink:#06101E;--muted:#37465c;--bg:#F6F7F9;--card:#fff;--line:#6b7a90;--acc:#06264A;--acc-t:#fff;--sel:#e3edf9;--gold:#B8913A;--warn:#8c1010;--warn-t:#fff;--focus:#b35c00;--gap:1rem;--lh:1.6;--btn:3.6rem}
+html[data-theme=contrast]{--ink:#000;--muted:#000;--bg:#fff;--card:#fff;--line:#000;--acc:#000;--acc-t:#fff;--sel:#ffe600;--warn:#000;--focus:#0000d0}
+html[data-theme=dark]{--ink:#f4f6fa;--muted:#cdd5e2;--bg:#06101E;--card:#0e1d33;--line:#8fa3bf;--acc:#ffd666;--acc-t:#06101E;--sel:#1b3558;--warn:#ffb4b4;--warn-t:#06101E;--focus:#ffd666}
+html[data-theme=soft]{--bg:#f3ecd9;--card:#fbf7ea;--sel:#e7dcb8;--line:#6a6048}
+html[data-size="1"]{--fs:24px}html[data-size="2"]{--fs:28px}html[data-size="3"]{--fs:32px}
+html[data-space="1"]{--lh:1.9;--gap:1.4rem}
+html[data-big="1"]{--btn:4.6rem}
+html{font-size:var(--fs);-webkit-text-size-adjust:100%}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Atkinson Hyperlegible",Verdana,"Segoe UI",Arial,sans-serif;line-height:var(--lh);text-align:left}
+:focus-visible{outline:.22rem solid var(--focus);outline-offset:.18rem}
+.skip{position:absolute;left:-999px;top:0}.skip:focus{left:.5rem;top:.5rem;background:var(--card);color:var(--ink);padding:.6rem;z-index:99;border:2px solid var(--ink)}
+.urgent{background:var(--warn);color:var(--warn-t);padding:.5rem .8rem;display:flex;gap:.6rem;align-items:center;justify-content:space-between;flex-wrap:wrap;font-weight:700}
+.urgent button{min-height:3rem}
+header.top{background:var(--card);border-bottom:.2rem solid var(--ink);border-top:.35rem solid var(--gold);padding:.5rem .8rem;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:space-between}
+.brand{font-weight:700;font-size:1rem}
+.tools{display:flex;gap:.5rem;flex-wrap:wrap}
+main{max-width:46rem;margin:0 auto;padding:1rem .9rem 5rem}
+h1{font-size:1.65rem;line-height:1.25;margin:.6rem 0}
+h2{font-size:1.35rem;line-height:1.3;margin:.4rem 0}
+h3{font-size:1.15rem;margin:.4rem 0}
+p{margin:.5rem 0;max-width:40rem}
+.lead{font-size:1.1rem}
+.muted{color:var(--muted)}
+.card{background:var(--card);border:.15rem solid var(--line);border-radius:.8rem;padding:1rem;margin:var(--gap) 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:var(--btn);padding:.5rem 1.2rem;font:inherit;font-weight:700;border-radius:.7rem;border:.15rem solid var(--acc);background:var(--acc);color:var(--acc-t);cursor:pointer;text-decoration:none;text-align:center}
+.btn.sec{background:var(--card);color:var(--ink);border-color:var(--ink)}
+.btn.warn{background:var(--warn);color:var(--warn-t);border-color:var(--warn)}
+.btn.sm{min-height:2.9rem;font-size:.85rem;padding:.2rem .8rem}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.btn.full{width:100%}
+.row{display:flex;flex-wrap:wrap;gap:.7rem;margin:var(--gap) 0}
+.row>.btn{flex:1 1 min(13rem,100%)}
+.stack>*+*{margin-top:.7rem}
+fieldset{border:0;margin:var(--gap) 0;padding:0;min-width:0}
+legend{font-weight:700;font-size:1.2rem;line-height:1.35;padding:0;margin-bottom:.4rem}
+.hint{display:block;font-weight:400;color:var(--muted);font-size:.9rem}
+.opt{display:flex;align-items:center;gap:.8rem;min-height:var(--btn);padding:.5rem .9rem;margin:.45rem 0;border:.15rem solid var(--line);border-radius:.7rem;background:var(--card);cursor:pointer;position:relative}
+.opt:hover{border-color:var(--ink)}
+.opt input{width:1.7rem;height:1.7rem;flex:0 0 1.7rem;accent-color:var(--acc);margin:0}
+.opt:has(input:checked){border-color:var(--ink);background:var(--sel);border-width:.22rem}
+.opt:has(input:checked)::after{content:"Selected ✔";margin-left:auto;font-weight:700;font-size:.85rem;white-space:nowrap}
+.opt:has(input:focus-visible){outline:.22rem solid var(--focus);outline-offset:.15rem}
+label.f,.lab{display:block;font-weight:700;margin:1rem 0 .3rem}
+select,input[type=text],input[type=search],textarea{width:100%;font:inherit;padding:.7rem;min-height:var(--btn);border:.15rem solid var(--ink);border-radius:.6rem;background:var(--card);color:var(--ink)}
+textarea{min-height:7rem}
+select.num{width:auto;min-width:6rem}
+details.cat{border:.15rem solid var(--line);border-radius:.7rem;margin:.5rem 0;background:var(--card)}
+details.cat>summary{min-height:var(--btn);padding:.7rem 1rem;font-weight:700;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:.5rem;align-items:center}
+details.cat>summary::after{content:"Show ▼";font-size:.85rem}
+details.cat[open]>summary::after{content:"Hide ▲"}
+details.cat>div{padding:0 .8rem .8rem}
+.prog{margin:.3rem 0}
+.prog .bar{height:.7rem;background:var(--sel);border:.1rem solid var(--line);border-radius:1rem;overflow:hidden}
+.prog .bar i{display:block;height:100%;background:var(--acc)}
+.navbar{display:flex;flex-wrap:wrap;gap:.7rem;margin:1.4rem 0}
+.navbar .btn{flex:1 1 min(9rem,100%)}
+.note{border:.15rem solid var(--gold);border-radius:.7rem;padding:.7rem 1rem;background:var(--card);font-size:.95rem}
+.sumrow{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;border:.12rem solid var(--line);border-radius:.6rem;padding:.5rem .7rem;margin:.4rem 0;background:var(--card)}
+.sumrow .grow{flex:1 1 10rem;font-weight:700}
+.menu{display:grid;gap:.6rem}
+.menu .btn{justify-content:space-between;text-align:left}
+.badge{font-size:.8rem;font-weight:700;border:.1rem solid currentColor;border-radius:1rem;padding:.1rem .6rem}
+.sheet{background:#fff;color:#000;border:.2rem solid #000;border-radius:.4rem;padding:1.1rem;margin:1rem 0}
+.sheet h2{border-bottom:.15rem solid #000;padding-bottom:.3rem}
+.sheet h3{margin-top:1rem}
+.sheet ul{padding-left:1.3rem}
+.sheet .nk{color:#333;font-style:italic}
+.toast{position:sticky;bottom:.5rem;background:var(--ink);color:var(--bg);padding:.6rem 1rem;border-radius:.6rem;margin:.6rem 0;display:flex;gap:.7rem;align-items:center;flex-wrap:wrap;z-index:5}
+.toast .btn{min-height:3rem;background:var(--bg);color:var(--ink);border-color:var(--bg)}
+dialog{max-width:42rem;width:calc(100% - 1.4rem);max-height:calc(100% - 1.4rem);overflow:auto;border:.2rem solid var(--ink);border-radius:.8rem;background:var(--card);color:var(--ink);padding:1rem}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+.hide-screen{position:fixed;inset:0;background:var(--bg);z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;text-align:center;padding:1rem}
+.big{font-size:1.4rem}
+.dayq{font-size:1.5rem;font-weight:700;border:.2rem solid var(--ink);border-radius:.7rem;padding:1rem;background:var(--card)}
+.hidden{display:none!important}
+html[data-simple="1"] .hint,html[data-simple="1"] .note.opt-note{display:none}
+html[data-motion="1"] *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (forced-colors:active){.opt:has(input:checked){outline:.2rem solid Highlight}.btn{border:.15rem solid ButtonText}}
+#printArea{display:none}
+.pa4{font-size:12pt;color:#000;background:#fff}
+.pa4 h1{font-size:1.5em}.pa4 h3{font-size:1.1em;break-after:avoid}.pa4 p,.pa4 li{break-inside:avoid}
+.pa4 .write{border-bottom:1px solid #000;height:2em}
+.pa4.p1{font-size:15pt}.pa4.p2{font-size:19pt}.pa4.bw *{color:#000!important;background:#fff!important}
+@media print{
+ body>*:not(#printArea){display:none!important}
+ #printArea{display:block!important;padding:0;margin:0}
+ @page{size:A4;margin:15mm}
+}
+
+h1:focus,h2:focus{outline:none}
+.brand.btn{border-color:transparent;background:transparent;padding-left:0}
+.urgent .btn{min-height:2.6rem}
+header.top{padding:.3rem .6rem;gap:.3rem}
+.tools{gap:.35rem}
+
+a{color:var(--acc)}html[data-theme=dark] a{color:#9ecbff}
+.brand.btn{white-space:normal}
+.opt span{overflow-wrap:anywhere}
+.menu{grid-template-columns:minmax(0,1fr)}
+.btn{max-width:100%;overflow-wrap:anywhere}
+body{overflow-wrap:break-word}h1,h2,h3,legend{overflow-wrap:anywhere;hyphens:auto}
+
+html{scroll-padding-bottom:9rem;scroll-padding-top:1rem}
+html[data-size="0"] .navbar.sticky,html[data-size="1"] .navbar.sticky{position:sticky;bottom:0;background:var(--bg);padding:.5rem 0;margin-bottom:0;border-top:.15rem solid var(--line);z-index:4}
+
+.navbar.sticky{flex-wrap:nowrap;gap:.4rem}
+.navbar.sticky .btn{flex:1 1 0;min-width:0;min-height:3.4rem;padding:.3rem .4rem;font-size:.95rem}
+.navbar.sticky .btn:last-child{flex:1.6 1 0}
+.urgent{font-size:.95rem;padding:.3rem .6rem}
+.urgent .btn{min-height:2.6rem}
+</style>
+<script>
+/* My GP Notes app: native bridges for print, saving and sharing (the app itself stores everything on this phone only). */
+(function(){
+  var C=window.Capacitor;if(!C||!C.isNativePlatform||!C.isNativePlatform())return;
+  var P=C.Plugins||{};
+  function plug(n){try{return C.registerPlugin?C.registerPlugin(n):P[n]}catch(e){return P[n]}}
+  var Print=plug('GpPrint'),Files=plug('Filesystem'),Share=plug('Share');
+  window.print=function(){Print.print().catch(function(){alert("Printing is not available on this phone. Use Share my notes instead.")})};
+  function b64(blob){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(String(r.result).split(',')[1])};r.onerror=rej;r.readAsDataURL(blob)})}
+  var orig=HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click=function(){
+    var a=this;
+    if(a.hasAttribute('download')&&/^blob:/.test(a.href||'')){
+      var name=a.getAttribute('download')||'my-gp-notes.txt';
+      fetch(a.href).then(function(r){return r.blob()}).then(b64).then(function(data){
+        return Files.writeFile({path:name,data:data,directory:'CACHE'}).then(function(w){
+          return Share.share({title:'My GP notes',files:[w.uri],dialogTitle:'Save or share'})})
+      }).catch(function(){});
+      return;
+    }
+    return orig.apply(a,arguments);
+  };
+})();
+</script></head>
+<body>
+<a class="skip" href="#app">Skip to the planner</a>
+<section class="urgent" aria-label="Emergency information"><span>Emergency? Call 999 now.</span><button class="btn sm sec" id="btnUrgent" type="button">Urgent help</button></section>
+<header class="top">
+ <button class="brand btn sec sm" id="btnHome" type="button">Taylor Tailored · My GP notes</button>
+ <div class="tools">
+  <button class="btn sec sm" id="btnDisplay" type="button">Make this easier to read</button>
+  <button class="btn sec sm" id="btnHelp" type="button">Help</button>
+  <button class="btn sec sm" id="btnHide" type="button">Hide my notes</button>
+ </div>
+</header>
+<main id="main"><div id="app"><noscript><h1>My GP notes</h1><p>This planner needs JavaScript. You can print this blank form and fill it in by hand.</p><h2>My GP appointment notes</h2><p>Date: ____________</p><ul><li>My main concern: ____________</li><li>When it started: ____________</li><li>How it has changed: ____________</li><li>How it affects my everyday life: ____________</li><li>Medicines I take: ____________</li><li>Allergies: ____________</li><li>What I would like help with: ____________</li><li>My questions: ____________</li></ul><p>In an emergency call 999. Not medical advice.</p></noscript></div><div id="toasts"></div></main>
+<div id="live" class="skip" aria-live="polite" role="status"></div>
+<div id="printArea" aria-hidden="true"></div>
+<footer style="max-width:46rem;margin:0 auto;padding:0 .9rem 3rem">
+ <p class="muted"><strong>Important:</strong> this tool helps you prepare for your appointment. It cannot tell you what is wrong, assess how urgent your symptoms are or contact a healthcare professional. No one monitors your answers. It has not had an independent clinical or privacy review. For UK adults. Not endorsed by the NHS.</p>
+ <div class="row"><button class="btn sec sm" id="btnPrivacy" type="button">Privacy</button><button class="btn sec sm" id="btnSources" type="button">Sources and guidance</button><button class="btn warn sm" id="btnClear" type="button">Clear my notes</button></div>
+ <p class="muted">Free from <a href="https://www.taylortailored.co.uk">Taylor Tailored</a>.</p>
+</footer>
+<script>/* Taylor Tailored – My GP Notes: content data. No health data is stored here. */
+var DATA = {};
+
+/* Symptom library. "Name|extra words people may search for" */
+DATA.symptomCats = [
+["pain","Pain and discomfort",["Pain|ache, sore, hurting","Aching all over","Burning pain","Stabbing pain","Shooting pain","Throbbing pain","Pain that moves around","Pain that wakes me at night","Pain after eating","Pain when I breathe in","Pain when I pass urine","Pain when I swallow","Tender to touch","Pain that will not go away","Pain with an injury","Nerve pain|pins and needles, burning"]],
+["bones","Back, bones and joints",["Back pain|lower back, spine","Upper back pain","Neck pain","Shoulder pain","Hip pain","Knee pain","Ankle pain","Foot pain","Hand or wrist pain","Elbow pain","Bone pain","Joint pain","Stiff joints|morning stiffness","Swollen joint","Joint clicking or locking","Pain in my ribs","Pain in my jaw","Heel pain","Painful fingers or thumbs","Cramp in my feet or legs"]],
+["muscles","Muscles and movement",["Muscle aches","Muscle weakness","Muscle cramps","Muscle twitching","Shaking or tremor|shaky hands","Stiffness","Weak grip|dropping things","Problems gripping objects","Difficulty getting out of a chair","Difficulty getting out of bed","Difficulty lifting my arms","Heavy legs","Restless legs","Reduced movement"]],
+["walking","Walking and balance",["Feeling unsteady|wobbly, off balance","Difficulty walking","Difficulty climbing stairs","Reduced mobility","Need for a walking aid","Walking is slower than before","Legs giving way","Dragging a foot","Needing to hold on to furniture","Fear of falling","Limping","Walking short distances is hard"]],
+["falls","Falls and injuries",["Falling over|fall, tripped","A fall that caused injury","Several falls","Nearly falling","A bump to the head","Bruising from a fall","A cut or wound","A sprain or strain","A possible broken bone","Injury that is not healing"]],
+["tired","Tiredness and energy",["Feeling very tired|exhausted, fatigue","Getting tired more easily","No energy","Needing to rest during the day","Feeling weak all over","Feeling run down","Struggling to get going","Tired even after sleeping","Everyday tasks taking more effort","Feeling drained after small tasks"]],
+["breath","Breathing and chest",["Out of breath|breathless, short of breath","Breathless when walking","Breathless lying down","Breathless at night","Cough|chesty","Cough that will not go away","Coughing up phlegm","Coughing up blood","Wheezing","Tight chest","Chest pain","Chest discomfort|chest pressure","Rattly chest","Noisy breathing","Hiccups that will not stop"]],
+["heart","Heartbeat changes",["Heart racing|pounding heartbeat, palpitations","Skipped heartbeats","Heart beating slowly","Fluttering in my chest","Feeling my heartbeat in my neck","Chest pressure with effort","Swollen ankles|fluid, puffy legs","Cold hands and feet"]],
+["head","Headaches and migraines",["Headache","Headaches that are new for me","Migraine","Headache with sickness","Headache that wakes me","Pain around my eyes","Pain in my temples","Head feels pressure","Head pain when I cough or bend","Scalp tenderness"]],
+["dizzy","Dizziness and fainting",["Dizzy|light-headed, room spinning, giddy","Room spinning|vertigo","Light-headed when I stand up","Feeling faint","Fainting or blacking out","Funny turns","Feeling woozy","Buzzing or ringing with dizziness","Feeling off balance when turning my head"]],
+["memory","Memory and concentration",["Forgetting things","Forgetting appointments","Repeating myself","Misplacing things","Difficulty finding words","Difficulty concentrating","Feeling confused","Getting lost somewhere familiar","Difficulty following conversations","Difficulty managing money","Difficulty managing medicines","Other people noticing changes in my memory","Brain fog"]],
+["eyes","Eyes and eyesight",["Changes in eyesight|blurred vision","Blurred vision","Double vision","Flashing lights or floaters","Loss of part of my vision","Painful eye","Red eye","Watery eye","Dry or gritty eyes","Itchy eyes","Drooping eyelid","Difficulty reading","Difficulty seeing in the dark","Sensitivity to light"]],
+["ears","Ears and hearing",["Changes in hearing|hard of hearing, deaf","Hearing loss","Ringing in my ears|tinnitus","Earache","Blocked ear","Discharge from my ear","Itchy ears","Difficulty hearing in noisy places","Hearing aid problem","Feeling that my ears are full"]],
+["mouth","Mouth and teeth",["Mouth ulcer","Sore mouth or tongue","Dry mouth","Toothache","Bleeding gums","Bad taste in my mouth","Loss of taste","Difficulty chewing","Dentures not fitting","White patches in my mouth","Jaw pain","Lump in my mouth"]],
+["throat","Nose and throat",["Sore throat","Blocked nose","Runny nose","Nosebleeds","Loss of smell","Hoarse voice","Difficulty swallowing","Feeling of a lump in my throat","Snoring","Sinus pain","Postnasal drip","Frequent clearing of my throat","Voice changes"]],
+["stomach","Stomach and digestion",["Tummy ache|stomach pain, abdominal pain","Indigestion|heartburn, acid","Feeling sick|nausea","Being sick|vomiting","Bloating","Wind","Feeling full quickly","Losing interest in food","Pain after eating","Difficulty swallowing","Sore stomach","Burping","Reflux","Stomach cramps","Swollen tummy"]],
+["bowel","Bowel changes",["Constipation","Diarrhoea","Blood when I open my bowels","Black stools","Pale stools","Mucus in my stools","Needing the toilet urgently","Leaking from my bowel","Change in my usual bowel habit","Pain when opening my bowels","Feeling that I have not finished","Piles|haemorrhoids"]],
+["bladder","Bladder and urinary problems",["Needing the toilet frequently","Needing the toilet at night","Leaking urine","Pain or burning when passing urine","Blood in my urine","Difficulty passing urine","Weak flow","Feeling I cannot empty my bladder","Cloudy or smelly urine","Passing a lot of urine","Needing to rush to the toilet"]],
+["skin","Skin, hair and nails",["Rash","Itchy skin","Dry skin","A mole that has changed","A sore that is not healing","Skin infection","Bruising easily","Hair loss","Nail changes","Sweating a lot","Night sweats","Skin colour change","Sore or cracked skin","Blisters","Leg ulcer","Pressure sore","Hives"]],
+["lumps","Lumps and swelling",["A lump|bump, swelling","A lump in my neck","A lump in my armpit","A lump in my groin","A lump in my breast","A lump in my tummy","Swollen glands","Swollen legs or ankles","Swollen face","Swollen hands or fingers","A lump under my skin","Swelling after an injury"]],
+["bleeding","Bleeding and bruising",["Bruising easily","Bleeding that is hard to stop","Nosebleeds","Bleeding gums","Blood in my urine","Blood when I cough","Blood when I open my bowels","Heavy periods","Bleeding after the menopause","Bleeding between periods","Unexplained bruises"]],
+["weight","Weight and appetite",["Losing weight without trying","Putting on weight","Poor appetite","Not wanting to eat","Always feeling hungry","Always feeling thirsty","Clothes feeling looser","Clothes feeling tighter","Feeling full very quickly","Changes in taste"]],
+["sleep","Sleep",["Difficulty falling asleep","Waking frequently at night","Waking too early","Feeling tired after sleeping","Snoring","Waking to use the toilet","Someone noticing changes in my breathing at night","Pain disturbing my sleep","Bad dreams","Night sweats","Sleeping too much","Restless legs at night"]],
+["mood","Mood and mental wellbeing",["Feeling low","Feeling sad or tearful","Losing interest in things","Feeling hopeless","Feeling lonely","Feeling irritable","Feeling numb","Not coping","Low confidence","Grief or loss","Thoughts of harming myself"]],
+["anxiety","Anxiety and stress",["Feeling anxious|worried, on edge","Feeling overwhelmed","Panic attacks","Difficulty relaxing","Worrying all the time","Feeling stressed","Feeling afraid to go out","Feeling nervous about appointments","Physical signs of anxiety","Difficulty concentrating because of worry"]],
+["women","Women's health",["Heavy periods","Irregular periods","Painful periods","Bleeding after the menopause","Menopause symptoms|hot flushes","Vaginal dryness","Vaginal discharge","Pelvic pain","Breast pain","A breast change","Itching or soreness","Leaking urine","Difficulty with a smear test","Concerns about contraception"]],
+["men","Men's health",["Difficulty passing urine","Weak urine flow","Needing the toilet at night","Testicular pain","A lump in a testicle","Erection problems","Pain in my groin","Blood in my semen","Concerns about prostate health","Low sex drive"]],
+["sexual","Sexual health",["Pain during sex","Loss of interest in sex","Concerns about a possible infection","Unusual discharge","Sores or lumps","Difficulty with intimacy","Concerns about contraception","Something I would rather talk about in person"]],
+["longterm","Long-term health problems",["My long-term condition has got worse","I am struggling to manage my long-term condition","My blood sugar is hard to control","My blood pressure is hard to control","My breathing condition has flared up","My arthritis has flared up","My pain is not controlled","I want a review of my long-term condition","I have several conditions and feel overwhelmed"]],
+["meds","Medicine-related concerns",["I think a medicine is causing side effects","I am having difficulty taking my medicines","I find it hard to remember my medicines","I find tablets hard to swallow","A new medicine is not helping","I am worried about taking many medicines","I ran out of a medicine","I am unsure why I take a medicine","I would like a medicine review"]],
+["treatment","Changes following treatment",["Changes since my operation","Changes since chemotherapy or radiotherapy","Changes since starting a medicine","Changes since stopping a medicine","Problems with a wound after surgery","Changes since a hospital stay","Slow recovery","Feeling worse since treatment"]],
+["general","General changes in health",["I do not feel myself","I feel generally unwell","Fevers or chills","Night sweats","Getting infections often","Feeling thirsty all the time","Feeling cold all the time","Feeling hot all the time","Changes since I last saw the doctor","Feeling that something has changed"]],
+["other","Something difficult to describe",["I cannot describe it","It is a feeling I cannot put into words","I have several small things","I just want to talk it through"]]
+];
+
+DATA.commonSymptoms = ["Back pain|lower back, spine","Knee pain","Feeling very tired|exhausted, fatigue","Out of breath|breathless, short of breath","Dizzy|light-headed, room spinning, giddy","Feeling unsteady|wobbly, off balance","Falling over|fall, tripped","Forgetting things","Headache","Difficulty sleeping|can't sleep","Tummy ache|stomach pain, abdominal pain","Feeling low","Feeling anxious|worried, on edge","Joint pain","Cough|chesty","Needing the toilet frequently","Heart racing|pounding heartbeat, palpitations","Changes in eyesight|blurred vision","Changes in hearing|hard of hearing, deaf","Getting tired more easily","Losing interest in food","Difficulty swallowing","Waking frequently at night","Difficulty getting out of a chair","Difficulty climbing stairs"];
+
+/* Each option: [label, phrase used in the summary]. Labels starting with ! are exclusive "unsure" style answers. */
+DATA.start = [["Today","today"],["Yesterday","since yesterday"],["A few days ago","for a few days"],["About a week ago","for about a week"],["About two weeks ago","for about two weeks"],["About three weeks ago","for about three weeks"],["About a month ago","for about a month"],["Two to three months ago","for about two to three months"],["Three to six months ago","for about three to six months"],["Six to twelve months ago","for about six to twelve months"],["More than a year ago","for more than a year"],["Several years ago","for several years"],["I have had this for a long time","for a long time"],["!I can’t remember",""]];
+DATA.how = [["Suddenly","suddenly"],["Gradually","gradually"],["After an injury","after an injury"],["After an illness","after an illness"],["After starting or changing a medicine","after starting or changing a medicine"],["After an operation or treatment","after an operation or treatment"],["I noticed it when I woke up","when I woke up"],["!I’m not sure",""]];
+DATA.still = [["Yes","yes"],["No","no"],["!I’m not sure",""]];
+DATA.often = [["All the time","all the time"],["Several times a day","several times a day"],["Every day","every day"],["Most days","most days"],["Several times a week","several times a week"],["Once a week","about once a week"],["Occasionally","occasionally"],["Only happened once","only once"],["Comes and goes without a pattern","without a clear pattern"],["!I’m not sure",""]];
+DATA.lasts = [["A few seconds","a few seconds"],["A few minutes","a few minutes"],["Less than an hour","less than an hour"],["Several hours","several hours"],["Most of the day","most of the day"],["Several days","several days"],["It varies","a varying length of time"],["It does not stop","It does not stop"],["!I’m not sure",""]];
+DATA.change = [["Getting worse","getting worse"],["Getting better","getting better"],["Staying the same","staying the same"],["Comes and goes","coming and going"],["Has returned after improving","has returned after improving"],["Has stopped","has stopped"],["!I’m not sure",""]];
+DATA.when = [["When I wake up","when I wake up"],["In the morning","in the morning"],["In the afternoon","in the afternoon"],["In the evening","in the evening"],["During the night","during the night"],["After eating","after eating"],["When walking","when walking"],["When resting","when resting"],["When exercising","when exercising"],["When standing up","when standing up"],["When lying down","when lying down"],["When feeling stressed","when feeling stressed"],["There is no obvious pattern","!"]];
+DATA.trouble = [["A little","a little"],["Quite a lot","quite a lot"],["A great deal","a great deal"],["It stops me doing everyday things","It stops me doing everyday things"],["It varies","it varies"],["!I’m not sure",""]];
+DATA.painLoc = ["Head","Face","Neck","Shoulder","Upper back","Middle back","Lower back","Chest","Ribs","Stomach","Pelvis","Hip","Arm","Elbow","Wrist","Hand","Fingers","Thigh","Knee","Lower leg","Ankle","Foot","Toes","Several places","All over","Somewhere else"];
+DATA.side = [["Left","on the left"],["Right","on the right"],["Both sides","on both sides"],["In the middle","in the middle"],["Moves around","moving around"],["!I’m not sure",""]];
+DATA.feel = ["Aching","Sharp","Dull","Burning","Stabbing","Throbbing","Shooting","Tight","Heavy","Tender","Stiff","Cramping","Tingling","Numb","Pressure","Difficult to describe"];
+DATA.worse = ["Walking","Standing","Sitting","Bending","Lifting","Moving","Resting","Eating","Coughing","Taking a deep breath","Sleeping","Stress","Nothing obvious","!I’m not sure"];
+DATA.helps = ["Resting","Moving around","Changing position","Heat","Cold","Taking medicine","Sleeping","Eating or drinking","Nothing seems to help","I haven’t tried anything","!I’m not sure"];
+DATA.painCats = ["pain","bones","muscles","head","stomach","women","men","falls","eyes","ears","mouth","throat","breath","heart","bladder","bowel","skin","lumps"];
+
+/* Memory-prompt sets (not screening questionnaires). Keyed by category. */
+DATA.prompts = {
+ tired:["Do you wake up feeling tired?","Do you need to sleep during the day?","Are everyday activities taking more effort?","Has your energy changed recently?"],
+ dizzy:["Does the room feel as though it is spinning?","Do you feel faint?","Do you feel unsteady when walking?","Does it happen when you stand up?","Have you fallen?"],
+ memory:["Forgetting appointments","Misplacing items","Repeating questions","Forgetting conversations","Difficulty finding words","Difficulty managing money","Difficulty managing medicines","Other people noticing changes"],
+ sleep:["Difficulty falling asleep","Waking during the night","Waking too early","Feeling tired after sleeping","Snoring","Waking to use the toilet","Someone noticing changes in breathing","Pain disturbing sleep"],
+ stomach:["Changes in appetite","Feeling full quickly","Feeling sick","Being sick","Bloating","Changes in bowel habits","Discomfort after eating"],
+ mood:["Feeling low","Feeling anxious","Feeling overwhelmed","Losing interest in things","Feeling lonely","Difficulty concentrating","Difficulty relaxing","Changes in sleep","Changes in appetite"],
+ anxiety:["Feeling anxious","Feeling overwhelmed","Difficulty relaxing","Difficulty concentrating","Changes in sleep","Changes in appetite","Avoiding things because of worry"],
+ walking:["Getting out of bed","Getting dressed","Getting into the bath or shower","Walking indoors","Walking outdoors","Using stairs","Shopping","Carrying items","Using walking aids","Fear of falling"],
+ falls:["Where did it happen?","Did you hurt yourself?","Did you feel dizzy before it?","Did you trip on something?","Have you had falls before?","Are you worried about falling again?"],
+ breath:["Breathless when walking","Breathless at rest","Breathless lying flat","A cough as well","Wheezing","Swollen ankles"],
+ heart:["It happens at rest","It happens when active","I feel faint with it","I feel breathless with it","It lasts a few seconds","It lasts longer"],
+ bladder:["Needing to go in a hurry","Needing to go often","Waking at night to go","Leaking","Difficulty starting","A weak flow","Pain or stinging"],
+ bowel:["Looser than usual","Harder than usual","Needing to rush","Feeling I have not finished","A change in what is usual for me"],
+ head:["Comes with sickness","Comes with sensitivity to light","Comes on suddenly","Worse when I wake up","Eased by painkillers","Happens on most days"],
+ eyes:["One eye","Both eyes","Comes and goes","Constant","Worse in the dark","Worse when reading"],
+ ears:["One ear","Both ears","Muffled sounds","Difficulty in noisy places","Ringing or buzzing","Dizziness as well"]
+};
+
+DATA.impact = ["Sleeping","Walking","Standing","Sitting","Getting dressed","Washing","Cooking","Cleaning","Shopping","Driving","Using public transport","Working","Looking after somebody","Enjoying hobbies","Seeing friends and family","Leaving the house","Eating and drinking","Remembering things","Concentrating","Managing money","Taking medicines","Using the toilet","Living independently","My confidence","My mood","My relationships","None of these","Something else"];
+DATA.helpLevel = [["I manage on my own","I manage on my own"],["Things take longer than usual","Things take longer than usual"],["I sometimes need help","I sometimes need help"],["I regularly need help","I regularly need help"],["I cannot manage this at present","I cannot manage this at present"],["It varies","It varies"],["!I’d rather not say",""]];
+
+DATA.tried = ["Resting","Heat (like a hot water bottle)","Cold (like an ice pack)","Gentle movement or exercise","Painkillers from a chemist","A cream or gel","Changing what I eat or drink","Seeing a pharmacist","Calling NHS 111","Physiotherapy or exercises","Looking at NHS information online","Talking to family or friends","Seeing another healthcare professional","Nothing yet","!I don’t remember","Something else"];
+
+DATA.medCats = [
+["Pain relief",["Paracetamol","Ibuprofen","Naproxen","Codeine","Co-codamol","Tramadol","Morphine","Gabapentin","Pregabalin","Amitriptyline"]],
+["Heart and blood pressure",["Amlodipine","Ramipril","Lisinopril","Bisoprolol","Atenolol","Candesartan","Losartan","Furosemide","Bendroflumethiazide","Spironolactone","Atorvastatin","Simvastatin","Aspirin","Clopidogrel","Warfarin","Apixaban","Rivaroxaban","Edoxaban"]],
+["Diabetes",["Metformin","Gliclazide","Sitagliptin","Empagliflozin","Dapagliflozin","Insulin","Liraglutide","Semaglutide"]],
+["Stomach and digestion",["Omeprazole","Lansoprazole","Ranitidine alternatives (ask your pharmacist)","Gaviscon","Loperamide","Senna","Lactulose","Laxido"]],
+["Breathing",["Salbutamol inhaler","Beclometasone inhaler","Fostair inhaler","Symbicort inhaler","Tiotropium","Montelukast","Prednisolone"]],
+["Mood, sleep and nerves",["Sertraline","Citalopram","Fluoxetine","Mirtazapine","Venlafaxine","Zopiclone","Melatonin","Diazepam"]],
+["Thyroid and hormones",["Levothyroxine","Hormone replacement therapy","Alendronic acid","Calcium and vitamin D"]],
+["Water tablets, bladder and prostate",["Furosemide","Tamsulosin","Finasteride","Solifenacin","Mirabegron","Oxybutynin"]],
+["Antibiotics and infection",["Amoxicillin","Co-amoxiclav","Doxycycline","Nitrofurantoin","Trimethoprim","Flucloxacillin","Clarithromycin"]],
+["Allergy and skin",["Cetirizine","Loratadine","Chlorphenamine","Hydrocortisone cream","Emollients (moisturisers)","Clobetasol"]],
+["Eyes and ears",["Eye drops","Ear drops","Artificial tears"]],
+["Vitamins and supplements",["Vitamin D","Vitamin B12","Iron tablets","Folic acid","Calcium","Cod liver oil or omega-3","Glucosamine","Herbal remedies","Other supplements"]]
+];
+DATA.medForms = ["Tablet","Capsule","Liquid","Inhaler","Injection","Cream","Ointment","Patch","Drops","Spray","Other","!I’m not sure"];
+DATA.medFreq = ["Once a day","Twice a day","Three times a day","Four times a day","In the morning","At lunchtime","In the evening","At bedtime","Once a week","As needed","It varies","Another schedule","!I’m not sure"];
+DATA.medStatus = ["Currently taking","Recently started","Recently stopped","Recently changed","Occasionally taking","Having difficulty taking","Concerned about side effects","Unsure why I take it","Would like a medicine review"];
+DATA.medFlags = ["I take several medicines","I take supplements","I will bring my medicine packaging","I will bring my repeat prescription list","I need help reviewing my medicines","I don’t know the names of my medicines","I do not take any medicines","!I’m not sure"];
+
+DATA.allergyType = ["A known allergy","A suspected allergy","A previous unwanted reaction","No known allergies","!I don’t know"];
+DATA.allergyItems = ["Penicillin or other antibiotics","Aspirin or ibuprofen","Latex","Plasters or dressings","Food","Pollen or hay fever","Pets","Contrast dye for scans","Another medicine","Something else"];
+DATA.conditions = ["High blood pressure","Diabetes","Asthma","Arthritis","Heart conditions","Kidney conditions","Thyroid conditions","Osteoporosis","Previous stroke","Cancer","Anxiety","Depression","Sleep conditions","Long-term pain","Lung condition (such as COPD)","Dementia or memory condition","Epilepsy","Parkinson’s disease","Other conditions"];
+DATA.condStatus = ["Diagnosed by a healthcare professional","Currently being investigated","Something I am worried about","!I’m not sure"];
+DATA.historyOther = ["Previous operations","Hospital admissions","Relevant family history","Previous investigations","Ongoing treatment"];
+DATA.family = ["Heart disease","Cancer","Diabetes","Dementia","Stroke","High blood pressure","Bone or blood conditions","Something else","None that I know of","!I’m not sure"];
+
+DATA.careWho = ["GP","Practice nurse","Pharmacist","Physiotherapist","Hospital consultant","Hospital emergency department","NHS 111","Walk-in centre","Mental health professional","Private healthcare professional","Other","I haven’t seen anyone yet"];
+DATA.careWhat = ["Blood test","Urine test","Blood pressure check","X-ray","MRI scan","CT scan","Ultrasound","ECG","Physical examination","Other investigation","!I’m not sure"];
+DATA.careOutcome = ["Waiting for results","Told the results were normal","Told something needed further investigation","Asked to repeat the test","Referred to a specialist","Waiting for an appointment","Given treatment","Asked to monitor symptoms","I haven’t heard anything","I want help understanding the results","!I can’t remember"];
+DATA.careWhen = ["This week","Last week","A few weeks ago","About a month ago","Two to three months ago","Three to six months ago","About a year ago","Longer ago","!I can’t remember"];
+
+DATA.wants = ["Understand what might be happening","Discuss a symptom","Have an examination","Discuss whether I need tests","Understand my results","Discuss treatment options","Review my medicines","Discuss possible side effects","Discuss a referral","Discuss ongoing pain","Discuss my mental wellbeing","Get help managing everyday activities","Discuss a fit note","Discuss support at home","Follow up an existing problem","Get a second opinion","Understand what happens next","Get reassurance","!I don’t know what to ask for","Something else"];
+
+DATA.support = ["I have difficulty hearing","I have difficulty seeing","I find reading difficult","I find it difficult to remember information","I need more time to answer","I find medical language difficult","I feel anxious at appointments","I have difficulty speaking","English is not my first language","I would like an interpreter","I use a hearing aid","I use a wheelchair","I have difficulty walking","I would like someone with me","Please speak slowly","Please explain things in simple language","Please write important information down","Please check that I have understood","I would like a written summary","I would prefer a face-to-face appointment","I would prefer a phone appointment"];
+
+DATA.worries = ["I am worried about cancer","I am worried about myeloma","I am worried about my heart","I am worried about my memory","I am worried about diabetes","I am worried about a family history","I am worried because my symptoms have continued","I feel something has been missed","I would like to discuss a specific condition","I would rather explain this in person"];
+DATA.myeloma = ["Bone pain that has lasted or keeps coming back","Feeling very tired for a long time","Getting infections more often","Feeling thirsty or needing the toilet a lot","Bruising or bleeding more easily","Feeling breathless or looking pale"];
+DATA.myelomaQs = ["Could a blood or urine test help check this?","Is it worth testing for a blood condition such as myeloma?","What would make you want to look further?","Could my symptoms be linked?"];
+
+DATA.agreed = ["A test was arranged","A referral was discussed","A referral was made","A medicine was prescribed","A medicine was reviewed","A follow-up appointment was arranged","I was asked to monitor something","I need to contact the surgery","I am waiting for results","I was given information","I need to collect a prescription","I need further clarification","Something else"];
+DATA.followUp = ["Today","Tomorrow","Within a few days","One week","Two weeks","Four weeks","Six weeks","Three months","Six months","A specific date","!I wasn’t told","!I can’t remember"];
+
+/* Question library: 17 categories */
+DATA.qs = [
+["Understanding symptoms",["What could be causing this?","Is there anything else we should consider?","Is this likely to be something serious?","Could this be linked to my other health problems?","Is what I am feeling normal for my age?","Can you explain what is happening in simple terms?","Should I be worried about any of this?"]],
+["Possible causes",["Could this be caused by a medicine I take?","Could my lifestyle be making this worse?","Could stress or worry be involved?","Could this run in the family?","Is it likely to go away by itself?","Is there a pattern I should look for?"]],
+["Tests and investigations",["Would any tests be helpful?","What will this test tell us?","How is the test done?","Is the test uncomfortable?","Do I need to prepare for the test?","What happens if I do not have the test?","Can someone come with me to the test?"]],
+["Test results",["When should I expect my results?","Who should I contact if I hear nothing?","Can I have a copy of my results?","Can you explain what my results mean?","Do my results change anything?","Do I need to repeat any tests?","Will I be told even if the results are normal?"]],
+["Treatment",["What are my treatment options?","What are the benefits and risks?","Are there alternatives?","How long might it take to improve?","What happens if I do nothing?","Is there anything I can do at home?","What treatment would you recommend and why?"]],
+["Medicines",["Are all my medicines still needed?","Could any of my medicines be contributing?","Can we review my medicines?","Is it safe to take these medicines together?","How should I take this medicine?","What should I do if I miss a dose?","Is there a simpler way to take my medicines?"]],
+["Side effects",["What side effects should I look out for?","What should I do if I get side effects?","Could this medicine make me dizzy or tired?","Are there side effects that mean I should stop and call?","Will the side effects wear off?","Is there an alternative with fewer side effects?"]],
+["Pain management",["What can I do to manage the pain?","Are there other ways to control the pain?","Is it safe to take painkillers for a long time?","Would physiotherapy help?","Would heat or cold help?","Is there a pain clinic I could go to?","How do I know if the pain is changing?"]],
+["Referrals",["Would a referral be appropriate?","Who would I be referred to?","How long will I wait?","What happens at the referral appointment?","Can I help speed this up?","Who do I call if I have not heard?"]],
+["Mental wellbeing",["Could my low mood or worry be part of this?","What support is available for my mood?","Could talking therapy help?","Is there local support for people like me?","Is my sleep affecting my mood?","Who can I contact if things get worse?"]],
+["Mobility",["Would a walking aid help?","Could I be seen by a physiotherapist?","Is there anything to help me avoid falling?","Is it safe for me to exercise?","Could my medicines be affecting my balance?","Would an occupational therapist help me at home?"]],
+["Memory",["Should I have a memory check?","Could my medicines affect my memory?","Could my hearing or eyesight be involved?","What can I do to help my memory?","Can my family be involved?","Is there local support for memory problems?"]],
+["Everyday living",["Is there anything I can do to make daily life easier?","Who can help me at home?","Could I have an assessment for help at home?","Are there aids that could help me?","Can you help with transport to appointments?","Who can I speak to about benefits or support?","Can I have a fit note?"]],
+["Long-term conditions",["Is my long-term condition under control?","What should I monitor at home?","How often should I be checked?","What should I do if it flares up?","Do I need any new checks?","Is my treatment up to date?"]],
+["Caring responsibilities",["Can someone else come with me or speak for me?","What support is there for carers?","How do I help someone take their medicines?","Who can I call if I am worried about the person I care for?","Can I get information I can share with my family?"]],
+["Follow-up appointments",["When should I come back?","What should I expect at the next appointment?","Should I see the same doctor again?","Can the follow-up be by phone?","Who should I contact between appointments?","What should I note down before the next visit?"]],
+["When to seek further help",["What should I do if it gets worse?","What changes should I look out for?","When should I call NHS 111?","When should I call 999?","Who should I contact out of hours?","Can you write down the warning signs for me?","Can you explain that in simpler terms?","Could you write that down for me?"]]
+];
+DATA.commonQs = ["What could be causing this?","Would any tests be helpful?","What are my treatment options?","What should I do if it gets worse?","When should I come back?","Could any of my medicines be contributing?","Can you explain that in simpler terms?","Could you write that down for me?"];
+
+DATA.relations = ["Myself","My partner","My parent","Another relative","Someone I care for","Someone else"];
+DATA.who3 = {"Myself":"me","My partner":"my partner","My parent":"my parent","Another relative":"my relative","Someone I care for":"the person I care for","Someone else":"the person I am helping"};
+DATA.reporter = ["The person told me this","I have noticed this myself","Both of us have noticed this"];
+
+/* Fictional example. Not a real person. */
+DATA.example = {
+ who:"Myself",support:["I find it difficult to remember information","Please write important information down"],
+ wants:["Discuss a symptom","Discuss ongoing pain","Understand what happens next"],wantMain:"Discuss ongoing pain",
+ symptoms:[{key:"bones|Knee pain|knee pain",name:"Knee pain",cat:"bones",start:"Three to six months ago",how:"Gradually",still:"Yes",often:"Most days",change:"Getting worse",when:["When walking","When standing up"],trouble:"A great deal",painLoc:["Knee"],side:"Left",feel:["Aching","Stiff"],worse:["Walking","Standing"],helps:["Resting","Heat"],reporter:""}],
+ mainSymptom:"bones|Knee pain|knee pain",
+ impact:["Walking","Shopping","Getting dressed"],help:"I sometimes need help",top:"Walking",
+ tried:["Resting","Heat (like a hot water bottle)","Painkillers from a chemist"],
+ meds:[{name:"Paracetamol",form:"Tablet",freq:"As needed",status:["Currently taking"]}],medFlags:["I will bring my medicine packaging"],
+ allergyType:"No known allergies",allergyItems:[],conds:[{name:"High blood pressure",status:"Diagnosed by a healthcare professional"}],
+ care:[],questions:["What could be causing this?","Would any tests be helpful?","What are my treatment options?"],qMain:"What could be causing this?"
+};
+</script>
+<script>/* Taylor Tailored – My GP Notes. Runs entirely in the browser. No network requests are made. */
+(function(){
+"use strict";
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+function h(tag,a){
+  var e=document.createElement(tag);a=a||{};
+  for(var k in a){var v=a[k];if(v===false||v==null)continue;
+    if(k==="class")e.className=v;else if(k.slice(0,2)==="on")e[k]=v;else if(k==="html")e.innerHTML=v;else e.setAttribute(k,v===true?"":v)}
+  for(var i=2;i<arguments.length;i++){var c=arguments[i];if(c==null||c===false)continue;
+    if(Array.isArray(c))c.forEach(function(x){if(x!=null)e.append(x.nodeType?x:document.createTextNode(x))});
+    else e.append(c.nodeType?c:document.createTextNode(c))}
+  return e;
+}
+var uid=0;function nid(p){return (p||"i")+(++uid)}
+var EXR=/^(None|No known|I do not take|I haven’t|Nothing|There is no obvious|I don’t|I’m not sure|I can’t|I’d rather|Not sure|Skip)/;
+function norm(o){return Array.isArray(o)?o[0]:o}
+function lab(l){return l[0]==="!"?l.slice(1):l}
+function ex(l){return l[0]==="!"||EXR.test(lab(l))}
+function phr(list,label){for(var i=0;i<list.length;i++){if(lab(list[i][0])===label)return list[i][1]}return ""}
+function lcf(s){return /^(I |I’|[A-Z]{2})/.test(s)?s:s.charAt(0).toLowerCase()+s.slice(1)}
+function ucf(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+function joinList(a){a=a.slice();if(a.length<2)return a.join("");return a.slice(0,-1).join(", ")+" and "+a[a.length-1]}
+
+/* ---------- state ---------- */
+function blank(){return {who:"",support:[],wants:[],wantMain:"",symptoms:[],mainSymptom:"",impact:[],help:"",top:"",tried:[],meds:[],medFlags:[],allergyType:"",allergyItems:[],conds:[],histOther:[],family:[],care:[],questions:[],qMain:"",worries:[],worryText:"",myelomaPrompts:[],agreed:[],followUp:"",followDate:"",agreedText:"",understood:"",discussed:{},edits:{}}}
+var S=blank(),undoStack=[],example=false,savedReal=null,mode="guided",stepIdx=0,sub={},returnTo=null,moreFlag={};
+function dirty(){return JSON.stringify(S)!==JSON.stringify(blank())}
+var P={size:0,theme:"auto",space:0,big:0,motion:0,simple:0,read:0,one:1,slow:0,print:"0",bw:0,write:1};
+try{var sp=JSON.parse(localStorage.getItem("ttgp_prefs")||"null");if(sp)for(var k in sp)P[k]=sp[k]}catch(e){}
+function savePrefs(){try{localStorage.setItem("ttgp_prefs",JSON.stringify({size:P.size,theme:P.theme,space:P.space,big:P.big,motion:P.motion,simple:P.simple,read:P.read,one:P.one,slow:P.slow}))}catch(e){}}
+function applyPrefs(){var d=document.documentElement;
+  d.setAttribute("data-size",P.size);d.setAttribute("data-space",P.space);d.setAttribute("data-big",P.big);d.setAttribute("data-motion",P.motion);d.setAttribute("data-simple",P.simple);
+  var t=P.theme;if(t==="auto"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":(window.matchMedia&&matchMedia("(prefers-contrast: more)").matches?"contrast":"standard")}
+  d.setAttribute("data-theme",t)}
+function snap(){undoStack.push(JSON.stringify(S));if(undoStack.length>30)undoStack.shift()}
+function toast(msg,undoable){var t=$("#toasts");t.innerHTML="";var el=h("div",{class:"toast",role:"status"},h("span",{},msg));
+  if(undoable)el.append(h("button",{class:"btn sm",type:"button",onclick:function(){if(undoStack.length){S=JSON.parse(undoStack.pop());t.innerHTML="";route()}}},"Undo"));
+  el.append(h("button",{class:"btn sm",type:"button",onclick:function(){t.innerHTML=""}},"Dismiss"));t.append(el)}
+
+/* ---------- speech (local, optional, never automatic) ---------- */
+var speechOK=("speechSynthesis" in window),lastSpoken="";
+function speak(txt){if(!speechOK)return;lastSpoken=txt;speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(txt);u.lang="en-GB";u.rate=P.slow?.7:.9;speechSynthesis.speak(u)}
+function speechBar(getQ,getA){
+  if(!speechOK||!P.read)return null;
+  return h("div",{class:"card",role:"group","aria-label":"Read aloud controls"},
+   h("p",{class:"lab"},"Read aloud"),
+   h("div",{class:"row"},
+    h("button",{class:"btn sec sm",type:"button",onclick:function(){speak(getQ())}},"Read this question aloud"),
+    h("button",{class:"btn sec sm",type:"button",onclick:function(){speak(getA())}},"Read the answers aloud"),
+    h("button",{class:"btn sec sm",type:"button",onclick:function(){speechSynthesis.paused?speechSynthesis.resume():speechSynthesis.pause()}},"Pause or resume"),
+    h("button",{class:"btn sec sm",type:"button",onclick:function(){speak(lastSpoken)}},"Repeat"),
+    h("button",{class:"btn sec sm",type:"button",onclick:function(){speechSynthesis.cancel()}},"Stop")),
+   h("label",{class:"opt"},h("input",{type:"checkbox",checked:P.slow?true:false,onchange:function(e){P.slow=e.target.checked?1:0;savePrefs()}}),"Speak more slowly"))}
+
+/* ---------- controls ---------- */
+function multi(o){
+  var fs=h("fieldset"),lg=h("legend",{},o.legend);
+  if(o.hint!==false)lg.append(h("span",{class:"hint"},o.hint||"Choose as many as you need. You can change your answers later."));
+  fs.append(lg);var box=h("div"),items=[],sum=h("p",{class:"muted"});
+  var limit=o.limit||99,more=null;
+  function sync(){items.forEach(function(it){it.cb.checked=o.arr.indexOf(it.v)>-1;if(it.cb.checked&&it.row.classList.contains("hidden")){it.row.classList.remove("hidden")}});
+    sum.textContent=o.arr.length?"You chose: "+o.arr.join("; ")+".":""}
+  o.opts.forEach(function(raw,i){var l=norm(raw),v=lab(l),e=ex(l);
+    var cb=h("input",{type:"checkbox"});if(o.dataKey)cb.setAttribute("data-key",o.dataKey(v));
+    cb.onchange=function(){
+      if(cb.checked){if(e){o.arr.length=0}else{for(var j=o.arr.length-1;j>=0;j--){if(ex(o.arr[j]))o.arr.splice(j,1)}}
+        if(o.arr.indexOf(v)<0)o.arr.push(v)}
+      else{var ix=o.arr.indexOf(v);if(ix>-1)o.arr.splice(ix,1)}
+      sync();o.onChange&&o.onChange(v,cb.checked)};
+    var row=h("label",{class:"opt"+(i>=limit&&!e?" hidden":"")},cb,h("span",{},v));
+    items.push({cb:cb,v:v,row:row});box.append(row)});
+  fs.append(box);
+  if(o.opts.length>limit){more=h("button",{type:"button",class:"btn sec sm",onclick:function(){items.forEach(function(it){it.row.classList.remove("hidden")});more.remove()}},"Show more answers");fs.append(more)}
+  fs.append(sum);sync();fs.sync=sync;return fs}
+
+function radio(o){
+  var fs=h("fieldset"),lg=h("legend",{},o.legend);
+  if(o.hint!==false)lg.append(h("span",{class:"hint"},o.hint||"Choose one answer. You can change it later."));fs.append(lg);
+  var cur=o.get();
+  if(o.opts.length>(o.max||10)||o.select){
+    var id=nid("sel"),sel=h("select",{id:id,"aria-label":o.legend}),first=h("option",{value:""},"Choose an answer…");sel.append(first);
+    o.opts.forEach(function(raw){var v=lab(norm(raw));var op=h("option",{value:v},v);if(v===cur)op.selected=true;sel.append(op)});
+    sel.onchange=function(){o.set(sel.value);o.onChange&&o.onChange(sel.value)};fs.append(sel);return fs}
+  var name=nid("r"),box=h("div"),clr=null;
+  function sync(){$$("input",box).forEach(function(i){i.checked=i.value===o.get()});if(clr)clr.classList.toggle("hidden",!o.get())}
+  o.opts.forEach(function(raw){var v=lab(norm(raw));
+    var rb=h("input",{type:"radio",name:name,value:v,onchange:function(){o.set(v);sync();o.onChange&&o.onChange(v)}});
+    box.append(h("label",{class:"opt"},rb,h("span",{},v)))});
+  fs.append(box);
+  clr=h("button",{type:"button",class:"btn sec sm",onclick:function(){o.set("");sync();o.onChange&&o.onChange("")}},"Clear my answer");fs.append(clr);sync();return fs}
+
+function field(label,value,set,o){o=o||{};var id=nid("t");
+  var inp=o.area?h("textarea",{id:id,rows:"4"}):h("input",{type:"text",id:id,autocomplete:"off"});inp.value=value||"";inp.oninput=function(){set(inp.value)};
+  return h("div",{},h("label",{class:"f","for":id},label,o.hint?h("span",{class:"hint"},o.hint):null),inp)}
+function dropdown(label,opts,get,set,hint){var id=nid("d"),s=h("select",{id:id});s.append(h("option",{value:""},"Choose an answer…"));
+  opts.forEach(function(raw){var v=lab(norm(raw));var op=h("option",{value:v},v);if(v===get())op.selected=true;s.append(op)});
+  s.onchange=function(){set(s.value)};return h("div",{},h("label",{class:"f","for":id},label,hint?h("span",{class:"hint"},hint):null),s)}
+function numSel(max){var s=h("select",{class:"num"});s.append(h("option",{value:""},"–"));for(var i=1;i<=max;i++)s.append(h("option",{value:String(i)},String(i)));return s}
+
+/* ---------- symptom index ---------- */
+var SYM=[],SYMBY={};
+(function(){DATA.symptomCats.forEach(function(c){c[2].forEach(function(raw){var p=raw.split("|"),name=p[0];
+  var k="s|"+name;if(!SYMBY[k]){SYMBY[k]={key:k,name:name,cat:c[0],words:(p[1]||"")+" "+c[1]};SYM.push(SYMBY[k])}})});
+  DATA.commonSymptoms.forEach(function(raw){var n=raw.split("|")[0];if(!SYMBY["s|"+n]){var o={key:"s|"+n,name:n,cat:"other",words:raw};SYMBY[o.key]=o;SYM.push(o)}else SYMBY["s|"+n].words+=" "+raw})})();
+function symOf(key){for(var i=0;i<S.symptoms.length;i++)if(S.symptoms[i].key===key)return S.symptoms[i];return null}
+function newSym(key,name,cat){return {key:key,name:name,cat:cat,start:"",exN:"",exU:"",how:"",still:"",often:"",lasts:"",change:"",when:[],trouble:"",painLoc:[],side:"",feel:[],worse:[],helps:[],prompts:[],reporter:"",note:""}}
+function toggleSym(key,on){snap();var s=symOf(key);
+  if(on&&!s){var d=SYMBY[key];S.symptoms.push(newSym(key,d.name,d.cat));if(!S.mainSymptom)S.mainSymptom=key}
+  if(!on&&s){S.symptoms.splice(S.symptoms.indexOf(s),1);if(S.mainSymptom===key)S.mainSymptom=S.symptoms.length?S.symptoms[0].key:""}}
+
+/* ---------- steps ---------- */
+var STEPS=[];
+function step(id,title,intro,render,done){STEPS.push({id:id,title:title,intro:intro,render:render,done:done})}
+
+step("who","Who are these notes for?","You do not need to give a name.",function(c){
+  c.append(radio({legend:"Who are these notes for?",opts:DATA.relations,get:function(){return S.who},set:function(v){S.who=v},max:8,onChange:function(){}}));
+  c.append(h("p",{class:"note"},"If you are helping someone else: you do not need their name, and you do not make medical decisions for them. You can show who noticed each symptom."))},
+  function(){return S.who?"✔ "+S.who:""});
+
+step("support","Is there anything that would make your appointment easier?","Optional. You do not have to explain why.",function(c){
+  c.append(multi({legend:"Is there anything that would make your appointment easier?",opts:DATA.support,arr:S.support,limit:8}))},
+  function(){return S.support.length?"✔ "+S.support.length+" chosen":""});
+
+step("wants","What would you like help with today?","These are things to talk about. They are not promises of tests, medicines or referrals.",function(c){
+  var main=h("div");
+  function drawMain(){main.innerHTML="";if(S.wants.length>1){main.append(dropdown("Which one matters most to you?",S.wants,function(){return S.wantMain},function(v){S.wantMain=v},"Optional."))}else if(S.wants.length===1&&!S.wantMain){S.wantMain=S.wants[0]}}
+  c.append(multi({legend:"What would you like help with today?",opts:DATA.wants,arr:S.wants,limit:8,onChange:function(){if(S.wantMain&&S.wants.indexOf(S.wantMain)<0)S.wantMain="";drawMain()}}));c.append(main);drawMain()},
+  function(){return S.wants.length?"✔ "+S.wants.length+" chosen":""});
+
+step("symptoms","What is bothering you?","Tap anything that applies. You do not need to use medical words.",symptomPicker,
+  function(){return S.symptoms.length?"✔ "+S.symptoms.length+" added":""});
+
+step("details","Tell us a little more","Every question can be skipped.",detailsStep,
+  function(){var n=S.symptoms.filter(function(s){return s.start||s.change||s.trouble}).length;return n?"✔ "+n+" described":""});
+
+step("impact","How is this affecting your everyday life?","Choose as many as you need.",function(c){
+  var follow=h("div");
+  function draw(){follow.innerHTML="";var real=S.impact.filter(function(x){return !ex(x)&&x!=="Something else"});
+    if(S.impact.length&&real.length){follow.append(radio({legend:"How much help do you need?",opts:DATA.helpLevel,get:function(){return S.help},set:function(v){S.help=v}}));
+      if(S.impact.length>1)follow.append(dropdown("Which one would you most like to talk about?",S.impact,function(){return S.top},function(v){S.top=v},"Optional."))}}
+  c.append(multi({legend:"How is this affecting your everyday life?",opts:DATA.impact,arr:S.impact,limit:10,onChange:function(){draw()}}));c.append(follow);draw()},
+  function(){return S.impact.length?"✔ "+S.impact.length+" chosen":""});
+
+step("tried","What have you already tried?","Optional.",function(c){
+  c.append(multi({legend:"What have you already tried?",opts:DATA.tried,arr:S.tried,limit:10}))},
+  function(){return S.tried.length?"✔ "+S.tried.length+" chosen":""});
+
+step("care","Visits, tests and results","Who have you seen about this? Optional.",careStep,function(){return S.care.length?"✔ "+S.care.length+" added":""});
+step("meds","Medicines and supplements","You can browse by type. You never have to type, and we never suggest changing a medicine.",medsStep,function(){return (S.meds.length||S.medFlags.length)?"✔ "+(S.meds.length+S.medFlags.length)+" noted":""});
+step("history","Allergies and health history","Optional. Nothing is pre-selected.",historyStep,function(){return (S.allergyType||S.conds.length)?"✔ added":""});
+step("worries","Anything you are worried about?","Optional. This is a space to say what worries you. It does not suggest you have anything.",worryStep,function(){return (S.worries.length||S.worryText)?"✔ added":""});
+step("questions","What would you like to ask?","Tap a question to add it. You can add as many as you like.",questionStep,function(){return S.questions.length?"✔ "+S.questions.length+" chosen":""});
+
+/* ---------- symptom picker ---------- */
+function symptomPicker(c){
+  var listBox=h("div"),catBox=h("div"),resBox=h("div");
+  function dk(v){return "s|"+v.split("|")[0]}
+  function sync(){$$("input[data-key]",c).forEach(function(i){i.checked=!!symOf(i.getAttribute("data-key"))});drawList()}
+  function drawList(){
+    listBox.innerHTML="";
+    if(!S.symptoms.length){listBox.append(h("p",{class:"muted"},"Nothing added yet. You can also skip this step and just prepare your questions."));return}
+    listBox.append(h("h2",{},"Your list ("+S.symptoms.length+")"));
+    S.symptoms.forEach(function(s,i){
+      var row=h("div",{class:"sumrow"},h("span",{class:"grow"},s.name+(S.mainSymptom===s.key?"  (main concern)":"")));
+      row.append(h("button",{type:"button",class:"btn sec sm","aria-label":"Make "+s.name+" my main concern",onclick:function(){S.mainSymptom=s.key;drawList()}},"Main concern"));
+      if(i>0)row.append(h("button",{type:"button",class:"btn sec sm","data-mv":s.key+"u","aria-label":"Move "+s.name+" up",onclick:function(){var t=S.symptoms[i-1];S.symptoms[i-1]=s;S.symptoms[i]=t;drawList();var b=$("[data-mv='"+s.key+"u']",listBox);b&&b.focus()}},"Move up"));
+      if(i<S.symptoms.length-1)row.append(h("button",{type:"button",class:"btn sec sm","data-mv":s.key+"d","aria-label":"Move "+s.name+" down",onclick:function(){var t=S.symptoms[i+1];S.symptoms[i+1]=s;S.symptoms[i]=t;drawList();var b=$("[data-mv='"+s.key+"d']",listBox);b&&b.focus()}},"Move down"));
+      row.append(h("button",{type:"button",class:"btn sec sm","aria-label":"Add details for "+s.name,onclick:function(){openDetails(s.key)}},"Add details"));
+      row.append(h("button",{type:"button",class:"btn sec sm","aria-label":"Remove "+s.name,onclick:function(){toggleSym(s.key,false);sync();toast("Removed “"+s.name+"”.",true)}},"Remove"));
+      listBox.append(row)})}
+  c.append(listBox);
+  var common=multi({legend:"Most common",hint:"Tap any that fit. Choose as many as you need.",opts:DATA.commonSymptoms.map(function(x){return x.split("|")[0]}),arr:[],limit:8,dataKey:function(v){return "s|"+v},onChange:function(){}});
+  /* common list drives state via custom handler */
+  $$("input",common).forEach(function(cb){cb.onchange=function(){var k=cb.getAttribute("data-key");if(!SYMBY[k])return;toggleSym(k,cb.checked);sync()}});
+  c.append(common);
+  c.append(h("p",{class:"lab"},"Or browse by part of the body or type of problem"));
+  DATA.symptomCats.forEach(function(cat){
+    var d=h("details",{class:"cat"},h("summary",{},cat[1]));var inner=h("div");
+    cat[2].forEach(function(raw){var name=raw.split("|")[0],k="s|"+name;
+      var cb=h("input",{type:"checkbox","data-key":k});cb.onchange=function(){toggleSym(k,cb.checked);sync()};
+      inner.append(h("label",{class:"opt"},cb,h("span",{},name)))});
+    d.append(inner);catBox.append(d)});
+  c.append(catBox);
+  var sid=nid("q");c.append(h("div",{},h("label",{class:"f","for":sid},"Search for a symptom (optional)",h("span",{class:"hint"},"For example: dizzy, tummy, breath, knee")),h("input",{type:"search",id:sid,autocomplete:"off",oninput:function(){doSearch(this.value)}}),resBox));
+  function doSearch(q){resBox.innerHTML="";q=q.trim().toLowerCase();if(q.length<2)return;
+    var hits=SYM.filter(function(s){return (s.name+" "+s.words).toLowerCase().indexOf(q)>-1}).slice(0,30);
+    if(!hits.length){resBox.append(h("p",{class:"muted"},"Nothing found. Try another word, or browse the groups above."));return}
+    resBox.append(h("p",{class:"muted"},hits.length+" found:"));
+    hits.forEach(function(s){var cb=h("input",{type:"checkbox","data-key":s.key});cb.checked=!!symOf(s.key);cb.onchange=function(){toggleSym(s.key,cb.checked);sync()};resBox.append(h("label",{class:"opt"},cb,h("span",{},s.name)))})}
+  var cid=nid("c");
+  c.append(h("div",{class:"card"},h("label",{class:"f","for":cid},"Something else, in your own words (optional)"),h("input",{type:"text",id:cid,autocomplete:"off"}),
+    h("div",{class:"row"},h("button",{type:"button",class:"btn sec",onclick:function(e){var inp=$("#"+cid),t=inp.value.trim();if(!t)return;var b=e.currentTarget;b.disabled=true;setTimeout(function(){b.disabled=false},500);
+      var k="c|"+t.toLowerCase();if(!symOf(k)){snap();SYMBY[k]={key:k,name:t,cat:"other",words:""};S.symptoms.push(newSym(k,t,"other"));if(!S.mainSymptom)S.mainSymptom=k}inp.value="";sync();toast("Added “"+t+"”.",true)}},"Add this"))));
+  sync()}
+function openDetails(key){var i=0;S.symptoms.forEach(function(x,j){if(x.key===key)i=j});sub={only:key,i:i,p:0,all:1};returnTo={mode:mode,idx:stepIdx,prev:returnTo};mode="details";route()}
+
+/* ---------- details: questions for one symptom ---------- */
+function isPain(sy){return DATA.painCats.indexOf(sy.cat)>-1}
+function symPages(sy){
+  var P1=[],P2=[],ps=DATA.prompts[sy.cat];
+  P1.push({t:"When did it start?",r:function(c){
+    c.append(radio({legend:"When did it start?",opts:DATA.start,get:function(){return sy.start},set:function(v){sy.start=v},select:true}));
+    var nSel=numSel(60),uSel=h("select",{class:"num","aria-label":"Unit of time"});uSel.append(h("option",{value:""},"–"));["Minutes","Hours","Days","Weeks","Months","Years"].forEach(function(u){uSel.append(h("option",{value:u},u))});
+    nSel.value=sy.exN;uSel.value=sy.exU;nSel.setAttribute("aria-label","How many");
+    nSel.onchange=function(){sy.exN=nSel.value};uSel.onchange=function(){sy.exU=uSel.value};
+    c.append(h("div",{class:"card"},h("p",{class:"lab"},"Or say how long exactly (optional)"),h("div",{class:"row"},h("span",{},"About "),nSel,uSel,h("span",{},"ago"))))}});
+  P1.push({t:"Has it changed?",r:function(c){c.append(radio({legend:"Has it changed?",opts:DATA.change,get:function(){return sy.change},set:function(v){sy.change=v}}))}});
+  P1.push({t:"How much does it trouble you?",r:function(c){c.append(radio({legend:"How much does it trouble you?",opts:DATA.trouble,get:function(){return sy.trouble},set:function(v){sy.trouble=v}}))}});
+  P2.push({t:"How did it start?",r:function(c){c.append(radio({legend:"How did it start?",opts:DATA.how,get:function(){return sy.how},set:function(v){sy.how=v}}))}});
+  P2.push({t:"Is it still happening?",r:function(c){c.append(radio({legend:"Is it still happening?",opts:DATA.still,get:function(){return sy.still},set:function(v){sy.still=v}}))}});
+  P2.push({t:"How often does it happen?",r:function(c){c.append(radio({legend:"How often does it happen?",opts:DATA.often,get:function(){return sy.often},set:function(v){sy.often=v}}));
+    c.append(radio({legend:"How long does it last each time?",opts:DATA.lasts,get:function(){return sy.lasts},set:function(v){sy.lasts=v}}))}});
+  P2.push({t:"When do you notice it most?",r:function(c){c.append(multi({legend:"When do you notice it most?",opts:DATA.when,arr:sy.when,limit:7}))}});
+  if(isPain(sy)){
+    P2.push({t:"Where is it?",r:function(c){c.append(multi({legend:"Where in the body is it?",hint:"Choose as many as you need. This list works as well as any picture.",opts:DATA.painLoc,arr:sy.painLoc,limit:10}));
+      c.append(radio({legend:"Which side?",opts:DATA.side,get:function(){return sy.side},set:function(v){sy.side=v}}))}});
+    P2.push({t:"How does it feel?",r:function(c){c.append(multi({legend:"How does it feel?",opts:DATA.feel,arr:sy.feel,limit:8}))}});
+    P2.push({t:"What makes it worse or better?",r:function(c){c.append(multi({legend:"What makes it worse?",opts:DATA.worse,arr:sy.worse,limit:8}));c.append(multi({legend:"What helps?",opts:DATA.helps,arr:sy.helps,limit:8}))}})}
+  if(ps)P2.push({t:"A few things to jog your memory",r:function(c){c.append(multi({legend:"Anything here fit? These are prompts to help you remember. They are not a test.",hint:"Choose as many as you need, or none.",opts:ps,arr:sy.prompts,limit:8}))}});
+  if(S.who&&S.who!=="Myself")P2.push({t:"Who noticed this?",r:function(c){c.append(radio({legend:"Who noticed this?",opts:DATA.reporter,get:function(){return sy.reporter},set:function(v){sy.reporter=v}}))}});
+  P2.push({t:"Anything else about this?",r:function(c){c.append(field("Anything else you would like to say about this? (optional)",sy.note,function(v){sy.note=v},{area:true,hint:"You can use the microphone on your keyboard if you prefer to speak."}))}});
+  return {core:P1,more:P2}}
+
+function detailsStep(c){
+  if(!S.symptoms.length){c.append(h("div",{class:"card"},h("p",{class:"big"},"You have not added any symptoms."),h("p",{},"That is fine. Press Continue to move on.")));return}
+  var idx=sub.i||0;if(idx>=S.symptoms.length)idx=0;var sy=S.symptoms[idx];var oneAtATime=P.one&&!sub.only;
+  c.append(h("h2",{},"About: "+sy.name),h("p",{class:"muted"},"Symptom "+(idx+1)+" of "+S.symptoms.length));
+  var pg=symPages(sy),pages=pg.core.slice();
+  if(!oneAtATime){pages=pg.core.concat(pg.more);pages.forEach(function(p){var s=h("div",{class:"card"});p.r(s);c.append(s)});return}
+  var p=sub.p||0,gate=pg.core.length;
+  if(p<gate){var pp=pg.core[p];c.append(h("p",{class:"step-count"},"Question "+(p+1)+" of "+(moreFlag[sy.key]?pg.core.length+pg.more.length:"3 or more")));var s=h("div",{class:"card"});pp.r(s);c.append(s)}
+  else if(p===gate&&!moreFlag[sy.key]){c.append(h("div",{class:"card"},h("p",{class:"big"},"Would you like to add more detail about this?"),h("p",{},"This is optional. It can make your notes more useful to your GP."),
+    h("div",{class:"row"},h("button",{class:"btn",type:"button",onclick:function(){moreFlag[sy.key]=true;sub.p=gate;route()}},"Yes, add more detail"),h("button",{class:"btn sec",type:"button",onclick:function(){nextSymptom()}},"No, that is enough for this one"))))}
+  else{var q=pg.more[p-gate-(moreFlag[sy.key]?0:1)+(moreFlag[sy.key]?0:0)];if(!moreFlag[sy.key])return;q=pg.more[p-gate];
+    if(!q){nextSymptom();return}
+    c.append(h("p",{class:"step-count"},"Question "+(p+1)+" of "+(pg.core.length+pg.more.length)));var s2=h("div",{class:"card"});q.r(s2);c.append(s2)}
+  c.setAttribute("data-sym",sy.key)}
+function nextSymptom(){if(sub.only){finishDetails();return}sub.i=(sub.i||0)+1;sub.p=0;if(sub.i>=S.symptoms.length){sub.i=0;sub.p=0;mode="guided";goNext()}else route()}
+function finishDetails(){var r=returnTo;returnTo=r?r.prev:null;sub={};if(r){mode=r.mode;if(r.idx!=null)stepIdx=r.idx}else mode="menu";route()}
+
+/* ---------- care ---------- */
+function careStep(c){
+  var list=h("div"),D={who:"",what:[],outcome:[],when:""},form=h("div",{class:"card"});
+  function draw(){list.innerHTML="";S.care.forEach(function(v,i){list.append(h("div",{class:"sumrow"},h("span",{class:"grow"},v.who+(v.what.length?" – "+v.what.join(", "):"")+(v.outcome.length?" – "+v.outcome.join(", "):"")+(v.when?" ("+v.when+")":"")),
+    h("button",{type:"button",class:"btn sec sm","aria-label":"Remove visit "+(i+1),onclick:function(){snap();S.care.splice(i,1);draw();toast("Removed.",true)}},"Remove")))})}
+  function drawForm(){form.innerHTML="";form.append(h("h2",{},"Add a visit or test"),dropdown("Who did you see?",DATA.careWho,function(){return D.who},function(v){D.who=v}),
+    multi({legend:"What have you had?",opts:DATA.careWhat,arr:D.what,limit:6}),multi({legend:"What happened?",opts:DATA.careOutcome,arr:D.outcome,limit:6}),
+    dropdown("Roughly when was this?",DATA.careWhen,function(){return D.when},function(v){D.when=v}),
+    h("div",{class:"row"},h("button",{type:"button",class:"btn",onclick:function(e){if(!D.who&&!D.what.length&&!D.outcome.length)return;var b=e.currentTarget;b.disabled=true;snap();S.care.push({who:D.who,what:D.what.slice(),outcome:D.outcome.slice(),when:D.when});D={who:"",what:[],outcome:[],when:""};draw();drawForm();toast("Added. You can add another.",true)}},"Add this visit or test")))}
+  c.append(list);draw();drawForm();c.append(h("p",{class:"note"},"We never interpret test results. Your GP will explain what they mean."));c.append(form)}
+
+/* ---------- medicines ---------- */
+function medsStep(c){
+  var list=h("div"),addBox=h("div");
+  function detail(m){var d=h("details",{class:"cat"},h("summary",{},m.name),h("div",{}));var b=d.lastChild;
+    b.append(dropdown("Form",DATA.medForms,function(){return m.form},function(v){m.form=v}),
+      field("Strength, exactly as written on the packaging (optional)",m.strength,function(v){m.strength=v},{hint:"For example: 500 mg. Leave blank if you are not sure. We never guess."}),
+      h("div",{},h("p",{class:"lab"},"How much do you take each time? (optional)"),h("div",{class:"row"},(function(){var n=numSel(10);n.setAttribute("aria-label","Quantity each time");n.value=m.qty;n.onchange=function(){m.qty=n.value};return n})(),
+        (function(){var u=h("select",{class:"num","aria-label":"Unit"});u.append(h("option",{value:""},"–"));["tablet(s)","capsule(s)","ml","puff(s)","drop(s)","patch(es)","other"].forEach(function(x){u.append(h("option",{value:x},x))});u.value=m.unit;u.onchange=function(){m.unit=u.value};return u})())),
+      dropdown("How often?",DATA.medFreq,function(){return m.freq},function(v){m.freq=v}),
+      multi({legend:"Tell your GP about this medicine",opts:DATA.medStatus,arr:m.status,limit:9}),
+      h("div",{class:"row"},h("button",{type:"button",class:"btn sec",onclick:function(){snap();S.meds.splice(S.meds.indexOf(m),1);draw();toast("Removed “"+m.name+"”.",true)}},"Remove this medicine")));return d}
+  function draw(){list.innerHTML="";if(!S.meds.length)list.append(h("p",{class:"muted"},"No medicines added yet."));else{list.append(h("h2",{},"Your medicines ("+S.meds.length+")"),h("p",{class:"muted"},"Open one to add details."));S.meds.forEach(function(m){list.append(detail(m))})}}
+  function addMed(name){var b=1;if(!name)return;snap();S.meds.push({name:name,form:"",strength:"",qty:"",unit:"",freq:"",status:[]});draw();toast("Added “"+name+"”.",true)}
+  c.append(multi({legend:"Quick answers",opts:DATA.medFlags,arr:S.medFlags,limit:8}));
+  c.append(list);draw();
+  var catSel=dropdown("Browse by type of medicine",DATA.medCats.map(function(x){return x[0]}),function(){return catV},function(v){catV=v;drawCat()},"Then tap the medicine you take.");var catV="",catBox=h("div");
+  function drawCat(){catBox.innerHTML="";var cat=DATA.medCats.filter(function(x){return x[0]===catV})[0];if(!cat)return;
+    catBox.append(h("p",{class:"muted"},"Names only, listed alphabetically. This list is not complete. If yours is missing, use “Type a name” below."));
+    cat[1].slice().sort().forEach(function(n){catBox.append(h("button",{type:"button",class:"btn sec full",style:"margin:.3rem 0;justify-content:flex-start",onclick:function(){addMed(n)}},"＋ "+n))})}
+  c.append(h("div",{class:"card"},h("h2",{},"Add a medicine"),catSel,catBox));
+  var az=h("details",{class:"cat"},h("summary",{},"Browse A to Z"),h("div",{}));var all=[];DATA.medCats.forEach(function(x){x[1].forEach(function(n){if(all.indexOf(n)<0)all.push(n)})});all.sort();
+  var cur="",letters=h("div",{class:"row"}),azr=h("div");
+  var seen={};all.forEach(function(n){var L=n.charAt(0).toUpperCase();if(!seen[L]){seen[L]=1;letters.append(h("button",{type:"button",class:"btn sec sm","aria-label":"Medicines starting with "+L,onclick:function(){azr.innerHTML="";all.filter(function(x){return x.charAt(0).toUpperCase()===L}).forEach(function(x){azr.append(h("button",{type:"button",class:"btn sec full",style:"margin:.3rem 0;justify-content:flex-start",onclick:function(){addMed(x)}},"＋ "+x))})}},L))}});
+  az.lastChild.append(letters,azr);c.append(az);
+  var sid=nid("ms"),sres=h("div");
+  c.append(h("div",{class:"card"},h("label",{class:"f","for":sid},"Search by medicine name (optional)",h("span",{class:"hint"},"This search stays on your device.")),h("input",{type:"search",id:sid,autocomplete:"off",oninput:function(){sres.innerHTML="";var q=this.value.trim().toLowerCase();if(q.length<2)return;var hit=all.filter(function(x){return x.toLowerCase().indexOf(q)>-1}).slice(0,12);
+    if(!hit.length)sres.append(h("p",{class:"muted"},"No match in this short list. Use “Type a name” below."));hit.forEach(function(x){sres.append(h("button",{type:"button",class:"btn sec full",style:"margin:.3rem 0;justify-content:flex-start",onclick:function(){addMed(x)}},"＋ "+x))})}}),sres));
+  var tid=nid("mt");
+  c.append(h("div",{class:"card"},h("label",{class:"f","for":tid},"Type a name, exactly as on the packaging (optional)"),h("input",{type:"text",id:tid,autocomplete:"off"}),
+    h("div",{class:"row"},h("button",{type:"button",class:"btn sec",onclick:function(){var i=$("#"+tid);addMed(i.value.trim());i.value=""}},"Add this medicine"),
+      h("button",{type:"button",class:"btn sec",onclick:function(){addMed("A medicine whose name I do not know")}},"I don’t know the name"))));
+  c.append(h("p",{class:"note"},"This tool never gives dose advice and never suggests starting, stopping or changing a medicine. Take your medicine packaging or repeat prescription list to your appointment if you can."))}
+
+/* ---------- history ---------- */
+function historyStep(c){
+  var items=h("div");
+  function drawItems(){items.innerHTML="";if(S.allergyType&&S.allergyType!=="No known allergies"&&S.allergyType.indexOf("don’t know")<0)items.append(multi({legend:"What is it?",opts:DATA.allergyItems,arr:S.allergyItems,limit:10}))}
+  c.append(radio({legend:"Allergies and unwanted reactions",hint:"Nothing is pre-selected. Choose one.",opts:DATA.allergyType,get:function(){return S.allergyType},set:function(v){S.allergyType=v;if(!v||v==="No known allergies"||v.indexOf("don’t know")>-1)S.allergyItems.length=0},onChange:drawItems}));c.append(items);drawItems();
+  var condNames=S.conds.map(function(x){return x.name}),stat=h("div"),mc=multi({legend:"Existing or suspected health conditions",opts:DATA.conditions,arr:condNames,limit:8,onChange:function(v,on){if(on){if(!S.conds.some(function(x){return x.name===v}))S.conds.push({name:v,status:""})}else{S.conds=S.conds.filter(function(x){return x.name!==v})}
+    for(var i=condNames.length-1;i>=0;i--)if(!S.conds.some(function(x){return x.name===condNames[i]}))condNames.splice(i,1);drawStat()}});
+  function drawStat(){stat.innerHTML="";S.conds.forEach(function(cd){stat.append(dropdown("About “"+cd.name+"”: which fits best?",DATA.condStatus,function(){return cd.status},function(v){cd.status=v}))})}
+  c.append(mc,stat);drawStat();
+  c.append(multi({legend:"Anything else from the past?",opts:DATA.historyOther,arr:S.histOther}));
+  c.append(multi({legend:"Is there anything in your close family history you would like to mention?",opts:DATA.family,arr:S.family,limit:8}))}
+
+/* ---------- worries ---------- */
+function worryStep(c){
+  c.append(multi({legend:"I’m worried about a particular health condition",opts:DATA.worries,arr:S.worries,limit:10}));
+  c.append(field("Or say it in your own words (optional)",S.worryText,function(v){S.worryText=v},{area:true}));
+  var d=h("details",{class:"cat"},h("summary",{},"Optional: prompts about myeloma"),h("div",{}));var b=d.lastChild;
+  b.append(h("p",{},"Myeloma is a rare cancer of the bone marrow. Many things cause the signs below. Having one does not mean you have it, and not having them does not mean you do not. These prompts only help you describe your concerns."),
+    multi({legend:"Anything here you have noticed?",opts:DATA.myeloma,arr:S.myelomaPrompts,limit:6}),
+    h("p",{class:"lab"},"Questions you could ask (tap to add)"));
+  DATA.myelomaQs.forEach(function(q){b.append(h("button",{type:"button",class:"btn sec full",style:"margin:.3rem 0;justify-content:flex-start",onclick:function(){if(S.questions.indexOf(q)<0){S.questions.push(q);toast("Added to your questions.")}}},"＋ "+q))});
+  b.append(h("p",{class:"muted"},"Learn more: ",h("a",{href:"https://www.nhs.uk/conditions/myeloma/",rel:"noopener",target:"_blank"},"NHS: Myeloma"),", ",h("a",{href:"https://www.myeloma.org.uk/",rel:"noopener",target:"_blank"},"Myeloma UK"),". Information, not advice."));
+  c.append(d)}
+
+/* ---------- questions ---------- */
+function questionStep(c){
+  var sel=h("div");
+  function drawSel(){sel.innerHTML="";if(!S.questions.length){sel.append(h("p",{class:"muted"},"No questions chosen yet."));return}
+    sel.append(h("h2",{},"Your questions ("+S.questions.length+")"));
+    S.questions.forEach(function(q,i){var row=h("div",{class:"sumrow"},h("span",{class:"grow"},q+(S.qMain===q?"  (most important)":"")));
+      row.append(h("button",{type:"button",class:"btn sec sm","aria-label":"Make most important: "+q,onclick:function(){S.qMain=q;drawSel()}},"Most important"));
+      if(i>0)row.append(h("button",{type:"button",class:"btn sec sm","data-mq":i+"u","aria-label":"Move up: "+q,onclick:function(){var t=S.questions[i-1];S.questions[i-1]=q;S.questions[i]=t;drawSel();var b=$("[data-mq='"+(i-1)+"u']",sel);b&&b.focus()}},"Move up"));
+      if(i<S.questions.length-1)row.append(h("button",{type:"button",class:"btn sec sm","data-mq":i+"d","aria-label":"Move down: "+q,onclick:function(){var t=S.questions[i+1];S.questions[i+1]=q;S.questions[i]=t;drawSel();var b=$("[data-mq='"+(i+1)+"d']",sel);b&&b.focus()}},"Move down"));
+      row.append(h("button",{type:"button",class:"btn sec sm","aria-label":"Remove: "+q,onclick:function(){snap();S.questions.splice(i,1);if(S.qMain===q)S.qMain="";syncAll();toast("Removed.",true)}},"Remove"));sel.append(row)})}
+  function syncAll(){$$("input[data-q]",c).forEach(function(i){i.checked=S.questions.indexOf(i.getAttribute("data-q"))>-1});drawSel()}
+  function qbox(q){var cb=h("input",{type:"checkbox","data-q":q});cb.onchange=function(){var i=S.questions.indexOf(q);if(cb.checked&&i<0)S.questions.push(q);if(!cb.checked&&i>-1)S.questions.splice(i,1);if(S.qMain&&S.questions.indexOf(S.qMain)<0)S.qMain="";syncAll()};return h("label",{class:"opt"},cb,h("span",{},q))}
+  c.append(sel);
+  c.append(h("h2",{},"Popular questions"));DATA.commonQs.forEach(function(q){c.append(qbox(q))});
+  c.append(h("p",{class:"lab"},"More questions by topic (110 to choose from)"));
+  DATA.qs.forEach(function(g){var d=h("details",{class:"cat"},h("summary",{},g[0]),h("div",{}));g[1].forEach(function(q){d.lastChild.append(qbox(q))});c.append(d)});
+  var tid=nid("qq");c.append(h("div",{class:"card"},h("label",{class:"f","for":tid},"Your own question (optional)"),h("input",{type:"text",id:tid,autocomplete:"off"}),
+    h("div",{class:"row"},h("button",{type:"button",class:"btn sec",onclick:function(e){var i=$("#"+tid),t=i.value.trim();if(!t||S.questions.indexOf(t)>-1)return;S.questions.push(t);i.value="";syncAll();toast("Added.")}},"Add my question"))));
+  syncAll()}
+
+/* ---------- summary engine (deterministic templates) ---------- */
+function G(){var me=!S.who||S.who==="Myself";return me?{s:"I",o:"me",pos:"my",am:"am",have:"have",self:true}:{s:"They",o:"them",pos:"their",am:"are",have:"have",self:false}}
+function T(str){var g=G();return str.replace(/\{(\w+)\}/g,function(m,k){return k==="havent"?g.s+" haven’t":(k==="s"?g.s:g[k])})}
+var NOUNY=/(pain|ache|headache|cough|rash|lump|swelling|migraine|dizziness|tinnitus|ulcer|constipation|diarrhoea|indigestion|heartburn|vertigo|fatigue|tremor|bruising|cramp|anxiety|stiffness|tiredness)/i;
+function startPhrase(sy){if(sy.exN&&sy.exU)return {t:"for about "+sy.exN+" "+(sy.exN==="1"?sy.exU.toLowerCase().replace(/s$/,""):sy.exU.toLowerCase()),ok:true};
+  if(!sy.start)return {t:"",ok:false};var v=phr(DATA.start,sy.start);if(!v)return {t:"",ok:false,unsure:true};return {t:v,ok:true}}
+function symSentences(sy,full){
+  var out=[],nm=lcf(sy.name),sp=startPhrase(sy),nouny=NOUNY.test(sy.name)&&!/^(I |My |Changes|Feeling|Difficulty|Needing|No |Not |Someone|Other)/.test(sy.name);
+  var head;
+  if(nouny){head="{s} {have} had "+nm+(sp.ok?" "+sp.t:"")+"."}else{head="{s} would like to talk about: "+nm+"."+(sp.ok?" {s} {have} had this "+(sp.t==="today"?"since today":sp.t)+".":"")}
+  if(nouny&&sp.t==="today")head="{s} {have} had "+nm+" starting today.";
+  out.push(T(head));
+  if(sp.unsure)out.push(T("{s} {am} not sure when it started."));
+  var hv=phr(DATA.how,sy.how);if(sy.how){out.push(hv?T("It started "+hv+"."):T("{s} {am} not sure how it started."))}
+  if(sy.still==="Yes")out.push("It is still happening.");else if(sy.still==="No")out.push("It is not happening now.");else if(sy.still)out.push(T("{s} {am} not sure whether it is still happening."));
+  if(sy.often){var o=phr(DATA.often,sy.often);out.push(o?"It happens "+o+".":T("{s} {am} not sure how often it happens."))}
+  if(sy.lasts){var l=phr(DATA.lasts,sy.lasts);out.push(l?(l==="It does not stop"?"It does not stop.":"Each time it lasts "+l+"."):T("{s} {am} not sure how long it lasts."))}
+  if(sy.change){var ch=phr(DATA.change,sy.change);out.push(ch?(/^has /.test(ch)?"It "+ch+".":"It is "+ch+"."):T("{s} {am} not sure whether it has changed."))}
+  if(sy.when.length){var wn=sy.when.filter(function(x){return !/^There is no/.test(x)}).map(function(x){return phr(DATA.when,x)});
+    if(sy.when.some(function(x){return /^There is no/.test(x)}))out.push("There is no obvious pattern to when it happens.");else if(wn.length)out.push(T("{s} notice it most ")+joinList(wn)+".")}
+  if(sy.trouble){var tr=phr(DATA.trouble,sy.trouble);out.push(tr?(/^It /.test(tr)?tr+".":"It troubles "+G().o+" "+tr+"."):T("{s} {am} not sure how much it troubles {o}."))}
+  if(sy.painLoc.length){var sd=phr(DATA.side,sy.side);out.push("It is in "+G().pos+" "+joinList(sy.painLoc.map(lcf))+(sd?", "+sd:"")+".")}
+  else if(sy.side&&phr(DATA.side,sy.side))out.push("It is "+phr(DATA.side,sy.side)+".");
+  if(sy.feel.length)out.push("It feels "+joinList(sy.feel.map(lcf))+".");
+  if(sy.worse.length){var w=sy.worse.filter(function(x){return !ex(x)});if(w.length)out.push("It is worse with "+joinList(w.map(lcf))+".");else if(sy.worse.indexOf("Nothing obvious")>-1)out.push("Nothing obvious makes it worse.");else out.push(T("{s} {am} not sure what makes it worse."))}
+  if(sy.helps.length){var hp=sy.helps.filter(function(x){return !ex(x)});if(hp.length)out.push("It is helped by "+joinList(hp.map(lcf))+".");else if(sy.helps.indexOf("Nothing seems to help")>-1)out.push("Nothing seems to help.");else if(sy.helps.indexOf("I haven’t tried anything")>-1)out.push(T("{havent} tried anything yet."));else out.push(T("{s} {am} not sure what helps."))}
+  if(sy.prompts.length)out.push("Other things noticed with this: "+sy.prompts.map(function(x){return lcf(x.replace(/\?$/,""))}).join("; ")+".");
+  if(sy.reporter)out.push("Reported by: "+lcf(sy.reporter)+".");
+  if(sy.note)out.push("In "+G().pos+" own words: “"+sy.note.trim()+"”");
+  return out}
+function sections(full){
+  var g=G(),sec=[],M=symOf(S.mainSymptom)||S.symptoms[0];
+  function push(k,t,p,l){if((p&&p.length)||(l&&l.length))sec.push({k:k,t:t,p:p||[],l:l||[]})}
+  if(S.who&&S.who!=="Myself")push("for","Who these notes are for",["These notes are about "+DATA.who3[S.who]+", prepared by the person helping. They are not a medical record."]);
+  push("comm","Important communication needs",[],S.support);
+  if(M){push("main","My main concern",symSentences(M,full))}
+  var others=S.symptoms.filter(function(x){return x!==M});
+  if(others.length){if(full)push("other","Other symptoms I have noticed",[],[]);
+    if(full){others.forEach(function(o){sec.push({k:"o:"+o.key,t:ucf(o.name),p:symSentences(o,true),l:[]})})}
+    else push("other","Other things I have noticed",[],others.map(function(o){return o.name}))}
+  if(S.impact.length){var imp=S.impact.filter(function(x){return !ex(x)||/^None/.test(x)});var p=[];
+    if(S.impact.some(function(x){return /^None/.test(x)}))p.push(T("{s} did not choose any everyday activities."));else p.push("Things that are affected: "+joinList(S.impact.map(lcf))+".");
+    if(S.help)p.push("Help needed: "+lcf(S.help)+".");if(S.top&&S.impact.length>1)p.push("The most important to talk about: "+lcf(S.top)+".");push("impact","How this affects everyday life",p)}
+  if(S.tried.length)push("tried","What I have already tried",[S.tried.some(function(x){return /^(Nothing yet|I don’t)/.test(x)})?S.tried.join(", ")+".":T("{s} {have} tried: ")+joinList(S.tried.map(lcf))+"."]);
+  if(S.care.length)push("care","Previous appointments and investigations",[],S.care.map(function(v){return [v.who,v.what.join(", "),v.outcome.join(", "),v.when].filter(Boolean).join(" – ")}));
+  if(S.meds.length||S.medFlags.length)push("meds","Medicines and supplements",[],S.medFlags.concat(S.meds.map(function(m){var u=[m.name];var d=[];if(m.form)d.push(m.form.toLowerCase());if(m.strength)d.push("strength on packaging: "+m.strength);if(m.qty)d.push("takes "+m.qty+" "+(m.unit||""));if(m.freq)d.push(m.freq.toLowerCase());if(m.status.length)d.push(m.status.join(", ").toLowerCase());return d.length?m.name+" ("+d.join("; ")+")":m.name})));
+  var hl=[];if(S.allergyType)hl.push("Allergies: "+S.allergyType+(S.allergyItems.length?" – "+S.allergyItems.join(", "):""));
+  S.conds.forEach(function(cd){hl.push(cd.name+(cd.status?" – "+cd.status.toLowerCase():""))});if(full){S.histOther.forEach(function(x){hl.push("Something to mention: "+x.toLowerCase())});if(S.family.length)hl.push("Family history: "+S.family.join(", ").toLowerCase())}
+  push("hist","Allergies and relevant health history",[],hl);
+  if(S.wants.length){var wl=S.wants.slice();if(S.wantMain)wl=[S.wantMain].concat(wl.filter(function(x){return x!==S.wantMain}));
+    push("wants","What I would like help with",S.wantMain?["Most important: "+lcf(S.wantMain)+"."]:[],wl.filter(function(x){return x!==S.wantMain||!S.wantMain}))}
+  if(S.worries.length||S.worryText||S.myelomaPrompts.length){var wl2=S.worries.slice();if(S.myelomaPrompts.length)wl2.push("Things I have noticed that I would like to mention: "+S.myelomaPrompts.map(lcf).join("; "));push("worry","What I am worried about",S.worryText?["In "+g.pos+" own words: “"+S.worryText.trim()+"”"]:[],wl2)}
+  if(S.questions.length){var qs=S.questions.slice();if(S.qMain)qs=[S.qMain].concat(qs.filter(function(x){return x!==S.qMain}));
+    push("qs","My questions",S.qMain?["Most important: "+S.qMain]:[],full?qs:qs.slice(0,6))}
+  if(S.agreed.length||S.agreedText||S.understood||S.followUp){var al=S.agreed.slice();var ap=[];if(S.followUp)ap.push("Follow-up: "+(S.followUp==="A specific date"&&S.followDate?S.followDate:lcf(S.followUp))+".");if(S.understood)ap.push("What "+g.s.toLowerCase()+" understood (recorded by the patient, not a medical record): “"+S.understood.trim()+"”");if(S.agreedText)ap.push("Notes: “"+S.agreedText.trim()+"”");push("agreed","Agreed next steps (recorded by me)",ap,al)}
+  sec.forEach(function(s){if(S.edits[s.k]!=null&&(full||true)){s.p=S.edits[s.k].split(/\n+/).filter(Boolean);s.l=[];s.edited=true}});
+  return sec}
+function sheetDOM(full,cls){
+  var d=new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}),root=h("article",{class:"sheet "+(cls||"")},h("h2",{},"My GP appointment notes – "+(full?"full summary":"quick summary")),h("p",{},"Prepared on "+d));
+  var sec=sections(full);if(!sec.length)root.append(h("p",{class:"nk"},"Nothing has been added yet."));
+  sec.forEach(function(s){root.append(h("h3",{},s.t));s.p.forEach(function(x){root.append(h("p",{},x))});if(s.l.length)root.append(h("ul",{},s.l.map(function(x){return h("li",{},x)})))});
+  root.append(h("p",{class:"nk"},"Skipped questions are left out. They do not mean “no”. Made with the free My GP notes planner from Taylor Tailored. This is not medical advice and was not reviewed by a clinician."));
+  return root}
+function sheetText(full){var d=new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}),o=["MY GP APPOINTMENT NOTES ("+(full?"FULL":"QUICK")+" SUMMARY)","Prepared on "+d,""];
+  sections(full).forEach(function(s){o.push(s.t.toUpperCase());s.p.forEach(function(x){o.push(x)});s.l.forEach(function(x){o.push("• "+x)});o.push("")});
+  o.push("Skipped questions are left out. They do not mean “no”. Not medical advice.");return o.join("\n")}
+
+/* ---------- shell ---------- */
+var app=$("#app"),live=$("#live");
+function say(t){live.textContent="";setTimeout(function(){live.textContent=t},30)}
+var booted=false;function view(n,title){$("#toasts").innerHTML="";app.innerHTML="";app.append(n);var hd=$("h1",app)||$("h2",app);if(hd){hd.setAttribute("tabindex","-1");if(booted)hd.focus({preventScroll:false})}booted=true;window.scrollTo(0,0);document.title=title?title+" | My GP notes | Taylor Tailored":"My GP notes | Free GP appointment planner | Taylor Tailored";if(title)say(title)}
+function route(){
+  if(mode==="home")return home();
+  if(mode==="menu")return menu();
+  if(mode==="review")return review();
+  if(mode==="output")return output();
+  if(mode==="day")return day();
+  if(mode==="after")return after();
+  if(mode==="blank")return home();
+  return stepView()}
+function banner(){return !example?document.createComment(""):h("div",{class:"note",role:"status"},h("strong",{},"This is a fictional example. "),"It is not your notes. ",h("button",{type:"button",class:"btn sec sm",onclick:exitExample},"Leave the example"))}
+function stepView(){
+  var inDetails=mode==="details";var st=inDetails?{id:"details",title:"Tell us more",intro:"Every question can be skipped.",render:detailsStep}:STEPS[stepIdx];
+  var wrap=h("div",{}),pr=inDetails?null:Math.round((stepIdx+1)/STEPS.length*100);
+  wrap.append(banner());
+  if(!inDetails&&mode==="guided"){wrap.append(h("div",{class:"prog"},h("p",{class:"muted"},"Step "+(stepIdx+1)+" of "+STEPS.length),h("div",{class:"bar","aria-hidden":"true"},h("i",{style:"width:"+pr+"%"}))))}
+  wrap.append(h("h1",{},st.title));wrap.append(h("p",{class:"lead"},st.intro),inDetails?null:h("p",{class:"muted"},"Skip anything you like. You can change your answers later."));
+  var body=h("div",{id:"stepContent"});st.render(body);
+  var sb=speechBar(function(){return st.title+". "+st.intro},function(){return $$(".opt span,legend",body).map(function(x){return x.firstChild?x.firstChild.textContent:""}).join(". ")});
+  if(sb)wrap.append(sb);wrap.append(body);
+  var nav=h("div",{class:"navbar sticky"});
+  if(mode==="quick"||(inDetails&&sub.only)){nav.append(h("button",{class:"btn sec",type:"button",onclick:function(){if(inDetails&&sub.only){finishDetails();return}if(inDetails){goBack();return}if(returnTo&&returnTo.mode==="review"){returnTo=null;mode="review"}else mode="menu";route()}},inDetails&&!sub.only?"← Back":"✔ Done"))}
+  else{nav.append(h("button",{class:"btn sec",type:"button",onclick:goBack},"← Back"));nav.append(h("button",{class:"btn sec",type:"button","aria-label":"Skip this question",onclick:goNext},"Skip"));nav.append(h("button",{class:"btn",type:"button",onclick:goNext},stepIdx===STEPS.length-1?"Finish and review →":"Continue →"))}
+  wrap.append(nav);
+  wrap.append(h("div",{class:"row"},h("button",{class:"btn sec sm",type:"button",onclick:function(){helpDlg(st.title)}},"Help with this question"),h("button",{class:"btn sec sm",type:"button",onclick:function(){mode="review";route()}},"Review my answers")));
+  view(wrap,st.title)}
+function detailsNext(){
+  if(!S.symptoms.length){goNext();return}
+  if(!P.one){nextSymptom();return}
+  var sy=S.symptoms[sub.i||0],pg=symPages(sy),gate=pg.core.length;sub.p=(sub.p||0)+1;
+  if(sub.p<gate)return route();
+  if(!moreFlag[sy.key]){if(sub.p===gate)return route();return nextSymptom()}
+  if(sub.p-gate>=pg.more.length){nextSymptom();return}route()}
+function goNext(){
+  if(mode==="details"){detailsNext();return}
+  if(STEPS[stepIdx].id==="details"&&mode==="guided"){}
+  if(stepIdx<STEPS.length-1){stepIdx++;if(STEPS[stepIdx].id==="details"){if(!S.symptoms.length){stepIdx++}else{sub={i:0,p:0}}}
+    mode="guided";route()}else{mode="review";route()}}
+function goBack(){
+  if(mode==="details"){if((sub.p||0)>0){sub.p--;route();return}if((sub.i||0)>0){sub.i--;sub.p=0;route();return}mode="guided";stepIdx=STEPS.map(function(x){return x.id}).indexOf("symptoms");route();return}
+  if(stepIdx>0){stepIdx--;if(STEPS[stepIdx].id==="details"){if(!S.symptoms.length)stepIdx--;else sub={i:0,p:0}}route()}else{mode="home";route()}}
+/* the details step is rendered via the shell with mode "guided"; route detail pages here */
+var origStepView=stepView;stepView=function(){if(mode==="guided"&&STEPS[stepIdx].id==="details"){mode="details"}return origStepView()};
+var origGoBack=goBack;
+goBack=function(){if(mode==="guided"&&STEPS[stepIdx].id==="details"){mode="details"}return origGoBack()};
+
+function home(){
+  var w=h("div",{});w.append(banner());
+  w.append(h("h1",{},"Let’s get ready for your GP appointment"),
+   h("p",{class:"lead"},"We’ll help you remember what you want to tell your doctor. Choose the answers that suit you. You can skip any question."),
+   h("ul",{class:"muted",style:"list-style:none;padding:0"},["✓ Free to use","✓ No account needed","✓ Take as long as you need","✓ Very little typing","✓ Print or save your notes"].map(function(x){return h("li",{},x)})),
+   h("div",{class:"row"},h("button",{class:"btn full",type:"button",onclick:function(){mode="guided";stepIdx=0;route()}},"Start – guide me step by step")),
+   h("div",{class:"row"},h("button",{class:"btn sec",type:"button",onclick:displayDlg},"Make this easier to read"),h("button",{class:"btn sec",type:"button",onclick:function(){loadExample()}},"I want to see an example")));
+  w.append(h("h2",{},"Or choose where to start"));
+  var m=h("div",{class:"menu"});
+  [["I want to add a symptom","symptoms"],["I want to ask my doctor something","questions"],["I want to talk about my medicines","meds"],["I want to discuss test results","care"],["I’m worried about a health problem","worries"],["I’m helping somebody else","who"]].forEach(function(x){
+    m.append(h("button",{class:"btn sec",type:"button",onclick:function(){openStep(x[1])}},x[0],h("span",{"aria-hidden":"true"},"→")))});
+  w.append(m);
+  var more=h("details",{class:"cat"},h("summary",{},"More options"),h("div",{}));var mb=more.lastChild;var mm=h("div",{class:"menu"});
+  [["I want to prepare a quick note",function(){mode="menu";route()}],["I’m at my appointment now",function(){mode="day";route()}],["After my appointment: what did we agree?",function(){mode="after";route()}],["I want to print a blank form",function(){printBlank()}],["Open on my phone",phoneDlg],["Display settings",displayDlg]].forEach(function(x){mm.append(h("button",{class:"btn sec",type:"button",onclick:x[1]},x[0]))});
+  mb.append(mm);w.append(more);
+  if(window.self!==window.top)w.append(h("p",{},h("a",{class:"btn sec",href:location.href.split("#")[0],target:"_blank",rel:"noopener"},"Open full screen")));
+  w.append(h("p",{class:"note"},"This tool helps you prepare for your appointment. It cannot tell you what is wrong, assess how urgent your symptoms are or contact a healthcare professional. No one monitors your answers."));
+  view(w,"")}
+function openStep(id){mode="quick";var i=STEPS.map(function(s){return s.id}).indexOf(id);stepIdx=i;route()}
+
+function menu(){
+  var w=h("div",{});w.append(banner(),h("h1",{},"My quick notes"),h("p",{class:"lead"},"Choose any section, in any order. Nothing is compulsory."));
+  var m=h("div",{class:"menu"});STEPS.forEach(function(s,i){if(s.id==="details")return;var st=s.done?s.done():"";m.append(h("button",{class:"btn sec",type:"button",onclick:function(){mode="quick";stepIdx=i;route()}},s.title,st?h("span",{class:"badge"},st):null))});
+  w.append(m,h("div",{class:"row"},h("button",{class:"btn",type:"button",onclick:function(){mode="review";route()}},"Review my answers →"),h("button",{class:"btn sec",type:"button",onclick:function(){mode="home";route()}},"← Back to the start")));
+  view(w,"My quick notes")}
+
+function review(){
+  var w=h("div",{});w.append(banner(),h("h1",{},"Review my answers"),h("p",{class:"lead"},"Check each section. Use Change if anything is wrong. Nothing has been sent anywhere."));
+  STEPS.forEach(function(s,i){if(s.id==="details")return;var st=s.done?s.done():"";
+    w.append(h("div",{class:"sumrow"},h("span",{class:"grow"},s.title),h("span",{class:"muted"},st||"Skipped"),h("button",{class:"btn sec sm","aria-label":"Change: "+s.title,type:"button",onclick:function(){returnTo={mode:"review"};mode="quick";stepIdx=i;route()}},"Change")))});
+  S.symptoms.forEach(function(sy){w.append(h("div",{class:"sumrow"},h("span",{class:"grow"},"Details: "+sy.name),h("button",{class:"btn sec sm","aria-label":"Change details for "+sy.name,type:"button",onclick:function(){openDetails(sy.key)}},"Change")))});
+  w.append(h("div",{class:"row"},h("button",{class:"btn",type:"button",onclick:function(){mode="output";route()}},"Make my notes →"),h("button",{class:"btn sec",type:"button",onclick:function(){mode="menu";route()}},"← Back to my list")));
+  view(w,"Review my answers")}
+/* In review, "Done" from a quick step should return to review */
+var _oldQuickDone=null;
+
+function output(){
+  var full=!!sub.full,w=h("div",{}),edit=!!sub.edit;
+  w.append(banner(),h("h1",{},"Your notes are ready"),h("p",{class:"lead"},"Nothing has been sent anywhere. Check your notes, then show, print or save them."));
+  w.append(h("div",{class:"row",role:"group","aria-label":"Which summary"},
+    h("button",{class:"btn "+(full?"sec":""),type:"button","aria-pressed":full?"false":"true",onclick:function(){sub.full=false;route()}},"Quick summary"),
+    h("button",{class:"btn "+(full?"":"sec"),type:"button","aria-pressed":full?"true":"false",onclick:function(){sub.full=true;route()}},"Full summary")));
+  w.append(h("div",{class:"row"},
+    h("button",{class:"btn",type:"button",onclick:function(){showDlg(full)}},"Show my notes"),
+    h("button",{class:"btn",type:"button",onclick:function(){printNotes(full)}},"Print my notes"),
+    h("button",{class:"btn sec",type:"button",onclick:function(){saveHelp(full)}},"Save as PDF"),
+    h("button",{class:"btn sec",type:"button",onclick:function(){download(full)}},"Save a text copy"),
+    h("button",{class:"btn sec",type:"button",onclick:function(){copy(full)}},"Copy my notes"),
+    h("button",{class:"btn sec",type:"button",onclick:function(){printBlank()}},"Print a blank form")));
+  w.append(h("div",{class:"card"},h("h2",{},"Print settings"),dropdown("Print size",["Standard print","Large print","Extra-large print"],function(){return ["Standard print","Large print","Extra-large print"][+P.print]},function(v){P.print=String(["Standard print","Large print","Extra-large print"].indexOf(v)<0?0:["Standard print","Large print","Extra-large print"].indexOf(v))}),
+    h("label",{class:"opt"},h("input",{type:"checkbox",checked:P.bw?true:false,onchange:function(e){P.bw=e.target.checked?1:0}}),"Black-and-white friendly"),
+    h("label",{class:"opt"},h("input",{type:"checkbox",checked:P.write?true:false,onchange:function(e){P.write=e.target.checked?1:0}}),"Add space for handwritten notes")));
+  w.append(h("p",{class:"no-print",role:"status",id:"outStatus"},""));
+  w.append(sheetDOM(full));
+  w.append(h("div",{class:"card"},h("h2",{},"Change the wording (optional)"),h("p",{},"Edit any section before you print. Your changes only affect this copy."),
+    h("button",{class:"btn sec",type:"button",onclick:function(){sub.edit=!edit;route()}},edit?"Hide the editing boxes":"Edit the wording")));
+  if(edit){sections(full).forEach(function(s){var id=nid("e");w.append(h("div",{},h("label",{class:"f","for":id},s.t),(function(){var t=h("textarea",{id:id,rows:"5"});t.value=s.p.concat(s.l.map(function(x){return "• "+x})).join("\n");t.oninput=function(){S.edits[s.k]=t.value.replace(/^• /gm,"")};return t})(),h("button",{type:"button",class:"btn sec sm",onclick:function(){delete S.edits[s.k];route()}},"Restore the original wording")))})}
+  w.append(h("div",{class:"row"},h("button",{class:"btn",type:"button",onclick:function(){mode="day";route()}},"I’m at my appointment now"),h("button",{class:"btn sec",type:"button",onclick:function(){mode="after";route()}},"After my appointment"),h("button",{class:"btn sec",type:"button",onclick:function(){mode="review";route()}},"← Change my answers"),h("button",{class:"btn warn",type:"button",onclick:clearDlg},"Start again")));
+  w.append(h("p",{class:"note"},"Exported copies can stay on a shared device. If you are using a shared computer, delete the saved file and use “Clear my notes” when you have finished."));
+  view(w,"Your notes are ready")}
+function outStatus(m){var e=$("#outStatus");if(e)e.textContent=m}
+function printNotes(full){var a=$("#printArea");a.innerHTML="";var cls="pa4 "+(P.print==="1"?"p1":P.print==="2"?"p2":"")+(P.bw?" bw":"");var d=h("div",{class:cls});d.append(sheetDOM(full,"print"));
+  if(P.write){d.append(h("h3",{},"My notes from the appointment"));for(var i=0;i<8;i++)d.append(h("div",{class:"write"}))}a.append(d);window.print()}
+function printBlank(){var a=$("#printArea");a.innerHTML="";var d=h("div",{class:"pa4"+(P.print==="1"?" p1":P.print==="2"?" p2":"")});d.append(h("h1",{},"My GP appointment notes"),h("p",{},"Date: ______________________"));
+  ["My main concern","When it started","How it has changed","How it affects my everyday life","What I have already tried","Medicines and supplements I take","Allergies","What I would like help with","My questions","Anything that would make my appointment easier","What we agreed"].forEach(function(t){d.append(h("h3",{},t));d.append(h("div",{class:"write"}),h("div",{class:"write"}))});
+  d.append(h("p",{},"Free from Taylor Tailored. Not medical advice. In an emergency call 999."));a.append(d);window.print()}
+function download(full){try{var b=new Blob([sheetText(full)],{type:"text/plain;charset=utf-8"}),u=URL.createObjectURL(b),a=h("a",{href:u,download:"my-gp-notes.txt"});document.body.append(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);outStatus("Choose where to save or send your notes.")}catch(e){outStatus("Sorry, saving did not work. Please use Copy my notes instead.")}}
+function copy(full){var t=sheetText(full);function fb(){var x=h("textarea",{style:"position:fixed;opacity:0"});x.value=t;document.body.append(x);x.select();try{document.execCommand("copy");outStatus("Copied. You can paste it into a message or note.")}catch(e){outStatus("Sorry, copying did not work. Please use Print instead.")}x.remove()}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){outStatus("Copied. You can paste it into a message or note.")},fb);else fb()}
+
+/* ---------- appointment day & after ---------- */
+function day(){
+  var w=h("div",{});w.append(banner(),h("h1",{class:"big"},"At my appointment"),h("p",{class:"muted"},"Large text for use in the consultation. It works on the phone too."));
+  var sec=sections(true),want=["comm","main","impact","meds","hist","wants"];
+  sec.filter(function(s){return want.indexOf(s.k)>-1}).forEach(function(s){var c=h("div",{class:"dayq"},h("h2",{},s.t));s.p.forEach(function(p){c.append(h("p",{},p))});if(s.l.length)c.append(h("ul",{},s.l.map(function(x){return h("li",{},x)})));w.append(c)});
+  var qs=S.questions.slice();if(S.qMain)qs=[S.qMain].concat(qs.filter(function(x){return x!==S.qMain}));
+  var qi=sub.qi||0,qc=h("div",{class:"dayq"},h("h2",{},"My questions"));
+  if(!qs.length)qc.append(h("p",{},"You have not chosen any questions."));
+  else{if(qi>=qs.length)qi=qs.length-1;var q=qs[qi],dis=!!S.discussed[q];qc.append(h("p",{},"Question "+(qi+1)+" of "+qs.length),h("p",{class:"big"},q+(dis?"  ✔ discussed":"")),
+    h("div",{class:"row"},h("button",{class:"btn sec",type:"button",disabled:qi===0,onclick:function(){sub.qi=qi-1;route()}},"Previous question"),h("button",{class:"btn sec",type:"button",disabled:qi>=qs.length-1,onclick:function(){sub.qi=qi+1;route()}},"Next question")),
+    h("button",{class:"btn full",type:"button","aria-pressed":dis?"true":"false",onclick:function(){S.discussed[q]=!S.discussed[q];route()}},dis?"✔ We discussed this (tap to undo)":"We discussed this"))}
+  w.append(qc,h("div",{class:"row"},h("button",{class:"btn sec",type:"button",onclick:function(){showDlg(true)}},"Show all my notes"),h("button",{class:"btn",type:"button",onclick:function(){mode="after";route()}},"Record what we agreed")),
+    h("p",{},h("button",{class:"btn sec",type:"button",onclick:function(){mode=dirty()?"output":"home";route()}},"← Back")));
+  view(w,"At my appointment")}
+function after(){
+  var w=h("div",{});w.append(banner(),h("h1",{},"What did you and your GP agree?"),h("p",{class:"lead"},"This is your own record of what you understood. It is not a medical record and does not replace what your clinician told you."));
+  w.append(multi({legend:"What was agreed?",opts:DATA.agreed,arr:S.agreed,limit:8}));
+  var dt=h("div");function drawDt(){dt.innerHTML="";if(S.followUp==="A specific date"){var id=nid("dt");dt.append(h("label",{class:"f","for":id},"Date (optional)"),h("input",{type:"date",id:id,value:S.followDate,style:"font:inherit;min-height:3.6rem;padding:.5rem",onchange:function(e){S.followDate=e.target.value}}))}}
+  w.append(radio({legend:"When is the follow-up?",opts:DATA.followUp,get:function(){return S.followUp},set:function(v){S.followUp=v},select:true,onChange:drawDt}),dt);drawDt();
+  w.append(field("What did you understand? (optional)",S.understood,function(v){S.understood=v},{area:true,hint:"Written by you. Clearly marked as patient-recorded."}));
+  w.append(field("Anything else to note? (optional)",S.agreedText,function(v){S.agreedText=v},{area:true}));
+  w.append(h("div",{class:"card"},h("h2",{},"Reminder"),h("p",{},"You can save a reminder file for your calendar. It says only “Contact my GP surgery” with a date. It contains none of your answers, and nothing is sent anywhere."),
+    h("button",{class:"btn sec",type:"button",onclick:icsFile},"Save a calendar reminder file")));
+  w.append(h("p",{id:"outStatus",role:"status"}),h("div",{class:"row"},h("button",{class:"btn",type:"button",onclick:function(){mode="output";route()}},"See my notes"),h("button",{class:"btn sec",type:"button",onclick:function(){mode=dirty()?"day":"home";route()}},"← Back")));
+  view(w,"What did you and your GP agree?")}
+function icsFile(){var off={"Today":0,"Tomorrow":1,"Within a few days":3,"One week":7,"Two weeks":14,"Four weeks":28,"Six weeks":42,"Three months":91,"Six months":182},d=new Date();
+  if(S.followUp==="A specific date"&&S.followDate){var p=S.followDate.split("-");d=new Date(+p[0],+p[1]-1,+p[2])}else if(S.followUp in off){d.setDate(d.getDate()+off[S.followUp])}else{outStatus("Please choose a follow-up time first.");return}
+  var f=function(x){return x.getFullYear()+("0"+(x.getMonth()+1)).slice(-2)+("0"+x.getDate()).slice(-2)},e=new Date(d);e.setDate(e.getDate()+1);
+  var txt=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Taylor Tailored//GP notes//EN","BEGIN:VEVENT","UID:"+Date.now()+"@gp-notes.local","DTSTAMP:"+f(new Date())+"T000000Z","DTSTART;VALUE=DATE:"+f(d),"DTEND;VALUE=DATE:"+f(e),"SUMMARY:Contact my GP surgery","END:VEVENT","END:VCALENDAR"].join("\r\n");
+  var b=new Blob([txt],{type:"text/calendar"}),u=URL.createObjectURL(b),a=h("a",{href:u,download:"gp-reminder.ics"});document.body.append(a);a.click();a.remove();outStatus("Choose your calendar app to add the reminder.")}
+
+/* ---------- dialogs ---------- */
+var lastFocus=null;
+function dlg(title,body,opts){opts=opts||{};lastFocus=document.activeElement;var d=h("dialog",{"aria-labelledby":"dt"});
+  d.append(h("h2",{id:"dt"},title),body,h("div",{class:"row"},h("button",{class:"btn",type:"button",onclick:function(){d.close()}},opts.close||"Close")));
+  d.addEventListener("close",function(){d.remove();if(lastFocus&&lastFocus.focus)lastFocus.focus()});document.body.append(d);d.showModal();return d}
+function urgentDlg(){var b=h("div",{class:"stack"},h("p",{class:"big"},"In an emergency, call 999 now. Don’t wait to finish your notes."),
+  h("p",{},"Call 999 if someone is seriously ill or injured, or their life is at risk. Examples: chest pain, signs of a stroke, severe difficulty breathing, severe bleeding, or loss of consciousness."),
+  h("p",{},h("a",{class:"btn warn full",href:"tel:999"},"Call 999")),
+  h("h3",{},"Need urgent help that is not an emergency?"),
+  h("p",{},"England, Scotland and Wales: call 111 or visit 111.nhs.uk (England), nhs24.scot (Scotland) or 111.wales.nhs.uk (Wales)."),
+  h("p",{},"Northern Ireland: contact your GP, or your GP out-of-hours service, or visit your nearest urgent care centre."),
+  h("p",{},h("a",{class:"btn sec full",href:"tel:111"},"Call 111 (England, Scotland, Wales)")),
+  h("p",{},"Feeling in crisis or thinking of harming yourself? Samaritans are free to call, any time, on ",h("a",{href:"tel:116123"},"116 123"),"."),
+  h("p",{class:"muted"},"Contact details are for the UK. Please check nhs.uk for the latest information. This tool does not contact anyone for you."));
+  dlg("Urgent help",b)}
+function helpDlg(topic){var qa=[["What does this question mean?","Each question helps you remember things to tell your GP. There are no right or wrong answers."],["Why are you asking me this?","Your GP often asks the same things. Answering now means you won’t have to remember them in the room."],["What if I can’t remember?","Choose “I’m not sure” or “I can’t remember”, or skip. You can tell your GP in person."],["Can I change my answer?","Yes. Use Back, or the Change buttons on the Review screen. Nothing is lost when you go back."],["How do I print my notes?","When your notes are ready, choose Print my notes. To save a PDF, pick “Save as PDF” as the printer."],["Where have my notes gone?","They are only on this screen. We do not keep them. If you close or refresh this page they are cleared, so print or save first."],["Will my doctor automatically receive this?","No. Nothing is sent. You show or give your notes to your GP yourself."],["Is my information saved?","Not by us, and not on a server. Only your display settings (such as text size) are remembered on this device."],["Can somebody help me complete this?","Yes. Choose “I’m helping somebody else”, or sit with them and tap the answers together."]];
+  var b=h("div",{});if(topic)b.append(h("p",{class:"muted"},"You are on: "+topic));qa.forEach(function(x){b.append(h("details",{class:"cat"},h("summary",{},x[0]),h("div",{},h("p",{},x[1]))))});dlg("Help",b)}
+function displayDlg(){
+  var b=h("div",{});
+  function setP(k,v){P[k]=v;savePrefs();applyPrefs()}
+  var sizes=["Standard","Large","Extra large","Very large"],themes=[["standard","Standard"],["contrast","High contrast"],["dark","Dark mode"],["soft","Soft background"],["auto","Follow my device settings"]];
+  b.append(radio({legend:"Text size",hint:false,opts:sizes,get:function(){return sizes[P.size]},set:function(v){setP("size",Math.max(0,sizes.indexOf(v)))},max:8}));
+  b.append(radio({legend:"Colours",hint:false,opts:themes.map(function(x){return x[1]}),get:function(){return (themes.filter(function(x){return x[0]===P.theme})[0]||themes[0])[1]},set:function(v){var t=themes.filter(function(x){return x[1]===v})[0];setP("theme",t?t[0]:"auto")},max:8}));
+  [["space","Increase spacing"],["big","Make buttons bigger"],["motion","Reduce movement"],["simple","Simplify the screen (hide extra hints)"],["read","Show “read aloud” buttons"]].forEach(function(x){b.append(h("label",{class:"opt"},h("input",{type:"checkbox",checked:P[x[0]]?true:false,onchange:function(e){setP(x[0],e.target.checked?1:0);if(x[0]==="read")route()}}),x[1]))});
+  b.append(h("label",{class:"opt"},h("input",{type:"checkbox",checked:P.one?true:false,onchange:function(e){setP("one",e.target.checked?1:0)}}),"Show one question at a time"));
+  b.append(h("div",{class:"row"},h("button",{class:"btn sec",type:"button",onclick:function(){P.size=0;P.theme="auto";P.space=0;P.big=0;P.motion=0;P.simple=0;P.read=0;P.one=1;savePrefs();applyPrefs();toast("Display settings reset.")}},"Reset display settings")));
+  b.append(h("p",{class:"muted"},"Your display choices are remembered on this device. Your health answers are never stored with them."));
+  dlg("Make this easier to read",b,{close:"Done"})}
+function phoneDlg(){var url=location.href.split("#")[0];var b=h("div",{},h("p",{},"To use this on your phone, open this web address on it:"),h("p",{class:"big",style:"word-break:break-all"},url),
+  h("button",{class:"btn sec",type:"button",onclick:function(){try{navigator.clipboard.writeText(url);toast("Address copied.")}catch(e){}}},"Copy the address"),
+  h("p",{class:"muted"},"This only opens a blank planner. None of your answers are included, so they are never in the address."));dlg("Open on my phone",b)}
+function privacyDlg(){var b=h("div",{class:"stack"},h("h3",{},"What happens to what I enter?"),h("p",{},"Everything you choose or type stays on this device, in this page only. We do not receive it, keep it, or use it. No one monitors it."),
+  h("p",{},"If you close or refresh this page, your notes are cleared. Print, save or copy them first. If you leave by mistake, your browser may warn you."),
+  h("p",{},"This page does not use advertising, analytics or tracking, and it does not make network requests while you use it. We have checked this in testing, but the page it is shown on may add its own tracking, outside this tool’s control."),
+  h("p",{},"Saved or printed copies can stay on a shared device. Please delete them afterwards."),
+  h("p",{},"Display settings (such as text size) are remembered on your device. Health answers are not."),
+  h("p",{class:"muted"},"Please leave out your full name, address and NHS number. This tool has not had an independent clinical or privacy review."));dlg("Privacy",b)}
+function sourcesDlg(){var l=function(u,t){return h("li",{},h("a",{href:u,target:"_blank",rel:"noopener"},t))};
+  dlg("Sources and guidance",h("div",{},h("p",{},"Links open other websites. Nothing you have entered is sent to them."),h("ul",{},l("https://www.nhs.uk/nhs-services/urgent-and-emergency-care-services/when-to-call-999/","NHS: when to call 999"),l("https://111.nhs.uk/","NHS 111 online (England)"),l("https://www.nhs.uk/conditions/myeloma/","NHS: myeloma"),l("https://www.myeloma.org.uk/","Myeloma UK"),l("https://www.w3.org/TR/WCAG22/","Accessibility guidelines (WCAG 2.2)")),h("p",{class:"muted"},"Not endorsed by the NHS. Not medical advice. Content has not had independent clinical review.")))}
+function showDlg(full){var d=dlg("My notes",h("div",{class:"hide-wrap"},sheetDOM(full)),{close:"Close"});}
+function saveHelp(full){dlg("Save as PDF",h("div",{class:"stack"},h("p",{},"Choose Print, then pick “Save as PDF” (or “Microsoft Print to PDF”) as the printer."),
+  h("p",{},h("strong",{},"iPhone or iPad: "),"tap Share, then Print. Pinch the preview outwards to make a PDF. Choose Save to Files."),h("p",{},h("strong",{},"Android: "),"tap ⋮, then Print, then choose Save as PDF. Find it in Downloads."),
+  h("p",{},h("strong",{},"Windows: "),"press Ctrl+P, choose Save as PDF. Find it in Downloads."),h("p",{},h("strong",{},"Mac: "),"press Cmd+P, then PDF, then Save as PDF."),
+  h("p",{class:"muted"},"This saves a copy of what you see, not a specially tagged PDF. Saved copies can stay on shared devices."),
+  h("button",{class:"btn",type:"button",onclick:function(){document.querySelector("dialog").close();printNotes(full)}},"Continue to print")))}
+function clearDlg(){var d=dlg("Clear my notes?",h("div",{class:"stack"},h("p",{},"This will remove everything you have entered from this page. It cannot be recovered, unless you choose Undo straight afterwards."),
+  h("button",{class:"btn warn",type:"button",onclick:function(){snap();S=blank();undoStack.length>0;d.close();mode="home";moreFlag={};route();toast("Your notes have been cleared.",true)}},"Yes, clear my notes")),{close:"No, keep my notes"})}
+function hideScreen(){var o=h("div",{class:"hide-screen",role:"dialog","aria-label":"Notes hidden"},h("h1",{},"Your notes are hidden"),h("p",{},"They are not deleted. Press the button to see them again."),h("button",{class:"btn",type:"button",onclick:function(){o.remove();document.body.classList.remove("hid")}},"Show my notes again"));document.body.append(o);$("button",o).focus()}
+
+function loadExample(){savedReal=JSON.stringify(S);var ex=JSON.parse(JSON.stringify(DATA.example));ex.symptoms.forEach(function(s){s.key="s|Knee pain";var base=newSym(s.key,s.name,s.cat);for(var k in base)if(!(k in s))s[k]=base[k]});ex.mainSymptom="s|Knee pain";
+  S=Object.assign(blank(),ex);example=true;mode="review";route()}
+function exitExample(){S=JSON.parse(savedReal||JSON.stringify(blank()));S=Object.assign(blank(),S);example=false;mode="home";route()}
+
+/* ---------- boot ---------- */
+$("#btnUrgent").onclick=urgentDlg;$("#btnDisplay").onclick=displayDlg;$("#btnHelp").onclick=function(){helpDlg()};$("#btnHide").onclick=hideScreen;$("#btnPrivacy").onclick=privacyDlg;$("#btnSources").onclick=sourcesDlg;$("#btnHome").onclick=function(){mode="home";route()};$("#btnClear").onclick=clearDlg;
+window.addEventListener("beforeunload",function(e){if(dirty()&&!example){e.preventDefault();e.returnValue=""}});
+applyPrefs();if(window.matchMedia)try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",applyPrefs)}catch(e){}
+mode="home";route();
+window.__gp={S:function(){return S},load:function(o){S=Object.assign(blank(),o)},DATA:DATA};
+})();
+</script>
+</body>
+</html>

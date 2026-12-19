@@ -1,0 +1,19 @@
+{
+	"appId": "uk.co.taylortailored.gpnotes",
+	"appName": "My GP Notes",
+	"webDir": "www",
+	"server": {
+		"androidScheme": "https"
+	},
+	"android": {
+		"backgroundColor": "#F7FAFA"
+	},
+	"plugins": {
+		"SplashScreen": {
+			"launchShowDuration": 800,
+			"launchAutoHide": true,
+			"backgroundColor": "#0E5E6F",
+			"showSpinner": false
+		}
+	}
+}

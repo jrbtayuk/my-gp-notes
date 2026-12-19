@@ -1,0 +1,24 @@
+{
+  "name": "my-gp-notes-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "My GP Notes: offline GP appointment planner (Capacitor, Android)",
+  "scripts": {
+    "sync": "npx cap sync android",
+    "assets": "npx @capacitor/assets generate --android --iconBackgroundColor '#0E5E6F' --splashBackgroundColor '#0E5E6F' --splashBackgroundColorDark '#0E5E6F'",
+    "postinstall": "node scripts/fix-plugins.js"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.1.0",
+    "@capacitor/app": "^9.0.0",
+    "@capacitor/core": "^9.1.0",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/share": "^9.0.0",
+    "@capacitor/splash-screen": "^9.0.0",
+    "@capacitor/status-bar": "^9.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.1.0"
+  }
+}
