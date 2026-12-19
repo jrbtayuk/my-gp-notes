@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="ttgp-version" content="10.2.0 (2026-12-19)">
+<meta name="ttgp-version" content="10.3.0 (2026-12-19)">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'self'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="robots" content="noindex,follow">
 <link rel="canonical" href="https://www.taylortailored.co.uk/gp-notes">
@@ -424,7 +424,7 @@ html[data-theme=contrast] .mk .hg{stroke:#000}
 <footer style="max-width:46rem;margin:0 auto;padding:0 .9rem 3rem">
  <p class="muted"><strong>Important:</strong> this tool helps you prepare for your appointment. It cannot tell you what is wrong, assess how urgent your symptoms are or contact a healthcare professional. No one monitors your answers. It has not had an independent clinical or privacy review. For UK adults. Not endorsed by the NHS.</p>
  <div class="row"><button class="btn sec sm" id="btnPrivacy" type="button">Privacy</button><button class="btn sec sm" id="btnSources" type="button">Sources and guidance</button><button class="btn warn sm" id="btnClear" type="button">Delete everything</button></div>
- <p class="muted">Free from <a href="https://www.taylortailored.co.uk" target="_top">Taylor Tailored</a>. <span class="ver">Version 10.2.</span></p>
+ <p class="muted">Free from <a href="https://www.taylortailored.co.uk" target="_top">Taylor Tailored</a>. <span class="ver">Version 10.3.</span></p>
 </footer>
 <script>/* Taylor Tailored – My GP Notes: content data. No health data is stored here. */
 var DATA = {};
@@ -594,6 +594,7 @@ DATA.example = {
 DATA.packs=[{id:"myeloma",name:"myeloma",key:"myelomaPrompts",
  blurb:"Myeloma is a rare cancer of the bone marrow. Many things cause the signs below. Having one does not mean you have it, and not having them does not mean you do not. These prompts only help you describe your concerns.",
  prompts:DATA.myeloma,qs:DATA.myelomaQs,links:[["NHS: Myeloma","https://www.nhs.uk/conditions/myeloma/"],["Myeloma UK","https://www.myeloma.org.uk/"]]}];
+DATA.packsOn=false;
 </script>
 <script>/* Taylor Tailored – My GP Notes. Runs entirely in the browser. No network requests are made. */
 (function(){
@@ -897,6 +898,7 @@ function worryStep(c){
   c.append(multi({legend:"I’m worried about a particular health condition",opts:DATA.worries,arr:S.worries,limit:10}));
   c.append(field("Or say it in your own words (optional)",S.worryText,function(v){S.worryText=v},{area:true}));
   DATA.packs.forEach(function(pk){
+  if(!DATA.packsOn){if(S[pk.key]&&S[pk.key].length)c.append(multi({legend:"Things you ticked earlier",hint:"These are in your notes. Untick any you no longer want.",opts:S[pk.key].slice(),arr:S[pk.key],limit:6}));return}
   var d=h("details",{class:"cat"},h("summary",{},"Optional: "+pk.name+" prompts"));var b=h("div",{});d.append(b);
   b.append(h("p",{},pk.blurb),multi({legend:"Anything here you have noticed?",opts:pk.prompts,arr:S[pk.key],limit:6}),h("p",{class:"lab"},"Questions you could ask (tap to add)"));
   pk.qs.forEach(function(q){b.append(h("button",{type:"button",class:"btn sec full",style:"margin:.3rem 0;justify-content:flex-start",onclick:function(){if(S.questions.indexOf(q)<0){S.questions.push(q);toast("Added to your questions.")}}},"＋ "+q))});
@@ -1084,7 +1086,7 @@ function output(){
   w.append(h("div",{class:"row"},
     h("button",{class:"btn",type:"button",onclick:function(){showDlg(full)}},"Show my notes"),
     h("button",{class:"btn",type:"button",onclick:function(){printNotes(full)}},"Print my notes"),
-    h("button",{class:"btn sec",type:"button",onclick:function(){saveHelp(full)}},"Save as PDF"),
+    h("button",{class:"btn sec",type:"button",onclick:function(){savePdf(full)}},"Save as PDF"),
     h("button",{class:"btn sec",type:"button",onclick:function(){download(full)}},"Save a text copy"),
     h("button",{class:"btn sec",type:"button",onclick:function(){copy(full)}},"Copy my notes"),
     h("button",{class:"btn sec",type:"button",onclick:function(){printBlank()}},"Print a blank form")));
@@ -1155,7 +1157,7 @@ function urgentDlg(){var b=h("div",{class:"stack"},h("p",{class:"big"},"In an em
   h("p",{},"Feeling in crisis or thinking of harming yourself? Samaritans are free to call, any time, on ",h("a",{href:"tel:116123"},"116 123"),"."),
   h("p",{class:"muted"},"Contact details are for the UK. Please check nhs.uk for the latest information. This tool does not contact anyone for you."));
   dlg("Urgent help",b)}
-function helpDlg(topic){var qa=[["What does this question mean?","Each question helps you remember things to tell your GP. There are no right or wrong answers."],["Why are you asking me this?","Your GP often asks the same things. Answering now means you won’t have to remember them in the room."],["What if I can’t remember?","Choose “I’m not sure” or “I can’t remember”, or skip. You can tell your GP in person."],["Can I change my answer?","Yes. Use Back, or the Change buttons on the Review screen. Nothing is lost when you go back."],["How do I print my notes?","When your notes are ready, choose Print my notes. To save a PDF, pick “Save as PDF” as the printer."],["Where have my notes gone?","If saving is on they are kept on this device, in this browser, and come back when you return. Clearing your browser data or using Delete everything removes them. We never receive them."],["Will my doctor automatically receive this?","No. Nothing is sent. You show or give your notes to your GP yourself."],["Is my information saved?","Only on this device, in this browser, if saving is on. Never on a server. You can turn saving off at the bottom of the page."],["Can somebody help me complete this?","Yes. Choose “I’m helping somebody else”, or sit with them and tap the answers together."]];
+function helpDlg(topic){var qa=[["What does this question mean?","Each question helps you remember things to tell your GP. There are no right or wrong answers."],["Why are you asking me this?","Your GP often asks the same things. Answering now means you won’t have to remember them in the room."],["What if I can’t remember?","Choose “I’m not sure” or “I can’t remember”, or skip. You can tell your GP in person."],["Can I change my answer?","Yes. Use Back, or the Change buttons on the Review screen. Nothing is lost when you go back."],["How do I print my notes?","When your notes are ready, choose Print my notes. To get a PDF file, choose Save as PDF. If that does not work on your device, choose Print my notes and pick “Save as PDF” as the printer."],["Where have my notes gone?","If saving is on they are kept on this device, in this browser, and come back when you return. Clearing your browser data or using Delete everything removes them. We never receive them."],["Will my doctor automatically receive this?","No. Nothing is sent. You show or give your notes to your GP yourself."],["Is my information saved?","Only on this device, in this browser, if saving is on. Never on a server. You can turn saving off at the bottom of the page."],["Can somebody help me complete this?","Yes. Choose “I’m helping somebody else”, or sit with them and tap the answers together."]];
   var b=h("div",{});if(topic)b.append(h("p",{class:"muted"},"You are on: "+topic));qa.forEach(function(x){b.append(h("details",{class:"cat"},h("summary",{},x[0]),h("div",{},h("p",{},x[1]))))});dlg("Help",b)}
 function displayDlg(){
   var b=h("div",{});
@@ -1178,9 +1180,9 @@ function privacyDlg(){var b=h("div",{class:"stack"},h("h3",{},"What happens to w
   h("p",{},"Display settings and, if saving is on, your notes are remembered on this device only."),
   h("p",{class:"muted"},"Please leave out your full name, address and NHS number. This tool has not had an independent clinical or privacy review."));dlg("Privacy",b)}
 function sourcesDlg(){var l=function(u,t){return h("li",{},h("a",{href:u,target:"_blank",rel:"noopener"},t))};
-  dlg("Sources and guidance",h("div",{},h("p",{},"Links open other websites. Nothing you have entered is sent to them."),h("ul",{},l("https://www.nhs.uk/nhs-services/urgent-and-emergency-care-services/when-to-call-999/","NHS: when to call 999"),l("https://111.nhs.uk/","NHS 111 online (England)"),l("https://www.nhs.uk/conditions/myeloma/","NHS: myeloma"),l("https://www.myeloma.org.uk/","Myeloma UK"),l("https://www.w3.org/TR/WCAG22/","Accessibility guidelines (WCAG 2.2)")),h("p",{class:"muted"},"Not endorsed by the NHS. Not medical advice. Content has not had independent clinical review.")))}
+  dlg("Sources and guidance",h("div",{},h("p",{},"Links open other websites. Nothing you have entered is sent to them."),h("ul",{},l("https://www.nhs.uk/nhs-services/urgent-and-emergency-care-services/when-to-call-999/","NHS: when to call 999"),l("https://111.nhs.uk/","NHS 111 online (England)"),DATA.packsOn?l("https://www.nhs.uk/conditions/myeloma/","NHS: myeloma"):null,DATA.packsOn?l("https://www.myeloma.org.uk/","Myeloma UK"):null,l("https://www.w3.org/TR/WCAG22/","Accessibility guidelines (WCAG 2.2)")),h("p",{class:"muted"},"Not endorsed by the NHS. Not medical advice. Content has not had independent clinical review.")))}
 function showDlg(full){var d=dlg("My notes",h("div",{class:"hide-wrap"},sheetDOM(full)),{close:"Close"});}
-function saveHelp(full){dlg("Save as PDF",h("div",{class:"stack"},h("p",{},"Choose Print, then pick “Save as PDF” (or “Microsoft Print to PDF”) as the printer."),
+function saveHelp(full,why){dlg("Save as PDF",h("div",{class:"stack"},why?h("p",{},h("strong",{},why)):null,h("p",{},"Choose Print, then pick “Save as PDF” (or “Microsoft Print to PDF”) as the printer."),
   h("p",{},h("strong",{},"iPhone or iPad: "),"tap Share, then Print. Pinch the preview outwards to make a PDF. Choose Save to Files."),h("p",{},h("strong",{},"Android: "),"tap ⋮, then Print, then choose Save as PDF. Find it in Downloads."),
   h("p",{},h("strong",{},"Windows: "),"press Ctrl+P, choose Save as PDF. Find it in Downloads."),h("p",{},h("strong",{},"Mac: "),"press Cmd+P, then PDF, then Save as PDF."),
   h("p",{class:"muted"},"This saves a copy of what you see, not a specially tagged PDF. Saved copies can stay on shared devices."),
@@ -1218,9 +1220,9 @@ function tadd(type,field,label,group,sect,words){var id=type+"|"+(field||"")+"|"
  DATA.medFlags.forEach(function(x){tadd("arr","medFlags",lab(norm(x)),"My medicines","meds")});
  var seenM={};DATA.medCats.forEach(function(c){c[1].forEach(function(n){if(seenM[n])return;seenM[n]=1;tadd("med","",n,"Medicines: "+c[0],"meds","medicine tablet")})});
  DATA.worries.forEach(function(x){tadd("arr","worries",lab(norm(x)),"My worries","worry")});
- DATA.myeloma.forEach(function(x){tadd("arr","myelomaPrompts",lab(norm(x)),"Things I have noticed","worry","myeloma")});
+ if(DATA.packsOn)DATA.myeloma.forEach(function(x){tadd("arr","myelomaPrompts",lab(norm(x)),"Things I have noticed","worry","myeloma")});
  DATA.commonQs.forEach(function(q){tadd("q","",q,"Popular questions","ask")});
- DATA.myelomaQs.forEach(function(q){tadd("q","",q,"Questions about blood conditions","ask","myeloma")});
+ if(DATA.packsOn)DATA.myelomaQs.forEach(function(q){tadd("q","",q,"Questions about blood conditions","ask","myeloma")});
  DATA.qs.forEach(function(g){g[1].forEach(function(q){tadd("q","",q,"Questions: "+g[0],"ask")})});
 })();
 
@@ -1366,7 +1368,7 @@ function tickView(){
   card.append(h("div",{class:"row"},h("button",{type:"button",class:"btn sec",onclick:function(){addOwn(raw,"sym")}},"＋ Add “"+raw+"” as a symptom"),h("button",{type:"button",class:"btn sec",onclick:function(){addOwn(raw,"q")}},"＋ Add “"+raw+"” as a question")));
   res.append(card)}
  function addOwn(t,kind){if(!t)return;snap();if(kind==="q"){if(S.questions.indexOf(t)<0)S.questions.push(t)}else{var k="c|"+t.toLowerCase();if(!symOf(k)){SYMBY[k]={key:k,name:t,cat:"other",words:""};S.symptoms.push(newSym(k,t,"other"));if(!S.mainSymptom)S.mainSymptom=k}}
-  toast("Added “"+t+"”.",true);syncAll();say("Added "+t)}
+  toast("Added “"+t+"”.",true);syncAll();void 0}
  sbox.addEventListener("input",function(e){shown=40;search(e.target.value)});
  var bmap=bodyMap(function(){syncAll()});
  var bd0=h("details",{class:"tsec",open:sub.openBody?true:false,id:"bodysec"},h("summary",{},h("span",{class:"stitle"},h("strong",{},"Show me where it hurts"),h("small",{},"Tap a picture of the body"))),h("div",{class:"tbody"},bmap));
@@ -1774,12 +1776,105 @@ window.addEventListener("message",function(e){var d=e.data;
  if(wrote)location.reload();else example=was});
 var _ex12=loadExample;loadExample=function(){hostSend({type:"ev",n:"example"});return _ex12.apply(this,arguments)};
 
+
+/* ---------- v10.3 ----------
+   1. Keyboard: Tab and Shift+Tab stay inside an open dialog.
+   2. Screen readers: short "Added / Removed" messages go through the page's one standing live region.
+   3. Save as PDF makes a real PDF file on this device. Nothing is uploaded: the file is built here, in the page.
+      It uses the standard Helvetica font, which covers English and Western European letters. If a note holds a
+      letter it cannot show, nothing is guessed or dropped: the print route is offered instead. */
+document.addEventListener("keydown",function(e){
+ if(e.key!=="Tab")return;var d=document.querySelector("dialog[open]");if(!d)return;
+ var f=$$('a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),summary,[tabindex]:not([tabindex="-1"])',d).filter(function(x){if(x.offsetParent===null)return false;if(x.type!=="radio"||!x.name)return true;var g=$$('input[type="radio"]',d).filter(function(r){return r.name===x.name&&r.offsetParent!==null}),c=g.filter(function(r){return r.checked})[0]||g[0];return x===c});
+ if(!f.length)return;var a=document.activeElement,inside=d.contains(a)&&a!==d;
+ if(e.shiftKey){if(!inside||a===f[0]){e.preventDefault();f[f.length-1].focus()}}
+ else if(!inside||a===f[f.length-1]){e.preventDefault();f[0].focus()}});
+
+var _toast13=toast;toast=function(msg,undoable){_toast13.apply(this,arguments);var t=$("#toasts .toast");if(t)t.removeAttribute("role");say(msg)};
+var _undo13=undoBar;undoBar=function(){_undo13.apply(this,arguments);var t=$("#toasts .toast");if(t)t.removeAttribute("role");say("Removed.")};
+
+var PDFW=[[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584,350,556,350,222,556,333,1000,556,556,333,1000,667,333,1000,350,611,350,350,222,222,333,333,350,556,1000,333,1000,500,333,944,350,500,667,278,333,556,556,556,556,260,556,333,737,370,556,584,333,737,333,400,584,333,333,333,556,537,278,333,333,365,556,834,834,834,611,667,667,667,667,667,667,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,500,556,556,556,556,278,278,278,278,556,556,556,556,556,556,556,584,611,556,556,556,556,500,556,500],[278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584,350,556,350,278,556,500,1000,556,556,333,1000,667,333,1000,350,611,350,350,278,278,500,500,350,556,1000,333,1000,556,333,944,350,500,667,278,333,556,556,556,556,280,556,333,737,370,556,584,333,737,333,400,584,333,333,333,611,556,278,333,333,365,556,834,834,834,611,722,722,722,722,722,722,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,556,556,556,556,556,278,278,278,278,611,611,611,611,611,611,611,584,611,611,611,611,611,556,611,556]];
+var PDFX={8364:128,8218:130,402:131,8222:132,8230:133,8224:134,8225:135,710:136,8240:137,352:138,8249:139,338:140,381:142,8216:145,8217:146,8220:147,8221:148,8226:149,8211:150,8212:151,732:152,8482:153,353:154,8250:155,339:156,382:158,376:159};
+var PDFEND="Skipped questions are left out. They do not mean \u201cno\u201d. Made with the free My GP notes planner from Taylor Tailored. This is not medical advice and was not reviewed by a clinician.";
+function pdfEnc(t){t=String(t).replace(/[\u00A0\u2000-\u200A\u202F\u205F\t]/g," ").replace(/[\u2010\u2011\u2212]/g,"-").replace(/[\u200B-\u200D\uFEFF\u00AD]/g,"").replace(/\r\n?/g,"\n");
+ var o="",i,c;for(i=0;i<t.length;i++){c=t.charCodeAt(i);
+  if(c===10||(c>=32&&c<=126)||(c>=161&&c<=255)){o+=t.charAt(i);continue}
+  if(PDFX[c]){o+=String.fromCharCode(PDFX[c]);continue}
+  return null}
+ return o}
+function pdfW(s,f,z){var w=0,i;for(i=0;i<s.length;i++)w+=PDFW[f][s.charCodeAt(i)-32]||0;return w*z/1000}
+function pdfWrap(s,f,z,mw){var out=[];s.split("\n").forEach(function(par){var ws=par.split(" "),line="",i,w,t,k;
+  for(i=0;i<ws.length;i++){w=ws[i];if(w==="")continue;t=line?line+" "+w:w;
+   if(pdfW(t,f,z)<=mw){line=t;continue}
+   if(line){out.push(line);line=""}
+   while(pdfW(w,f,z)>mw){var acc=0;for(k=0;k<w.length;k++){acc+=(PDFW[f][w.charCodeAt(k)-32]||0)*z/1000;if(acc>mw)break}if(k<1)k=1;out.push(w.slice(0,k));w=w.slice(k)}
+   line=w}
+  out.push(line)});return out}
+function pdfStr(s){var o="",i,c;for(i=0;i<s.length;i++){c=s.charCodeAt(i);
+  if(c===40||c===41||c===92)o+="\\"+s.charAt(i);else if(c>126)o+="\\"+("000"+c.toString(8)).slice(-3);else o+=s.charAt(i)}return "("+o+")"}
+function pdfN(x){return (Math.round(x*100)/100).toString()}
+/* returns the file as bytes, or null when a note holds a character the PDF cannot show */
+function pdfBuild(full){
+ var base=P.print==="2"?19:P.print==="1"?15:12,W=595.28,H=841.89,M=56,mw=W-2*M,bad=false,blocks=[],i;
+ var day=new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
+ function add(text,f,z,o){o=o||{};var e=pdfEnc(text);if(e===null){bad=true;return}var ind=o.indent||0;
+  blocks.push({f:f,z:z,lines:pdfWrap(e,f,z,mw-ind),indent:ind,before:o.before||0,keep:!!o.keep,bullet:!!o.bullet})}
+ add("My GP appointment notes \u2013 "+(full?"full summary":"quick summary"),1,base*1.5,{keep:true});
+ add("Prepared on "+day,0,base,{before:base*.5});
+ var sec=sections(full);if(!sec.length)add("Nothing has been added yet.",0,base,{before:base});
+ sec.forEach(function(s){add(s.t,1,base*1.15,{before:base*1.15,keep:true});
+  s.p.forEach(function(x){add(x,0,base,{before:base*.45})});
+  s.l.forEach(function(x){add(x,0,base,{before:base*.35,indent:base*1.25,bullet:true})})});
+ add(PDFEND,0,base*.85,{before:base*1.4});
+ if(P.write){add("My notes from the appointment",1,base*1.15,{before:base*1.15,keep:true});blocks.push({rules:8,z:base,before:base*.3})}
+ if(bad)return null;
+ var pages=[[]],y=H-M,bot=M+14;
+ function page(){pages.push([]);y=H-M}
+ function put(op){pages[pages.length-1].push(op)}
+ blocks.forEach(function(b,bi){var lh=b.z*1.38,need,nx;
+  if(b.rules){for(i=0;i<b.rules;i++){if(y-b.z*2<bot)page();y-=b.z*2;put("0.6 w "+pdfN(M)+" "+pdfN(y)+" m "+pdfN(W-M)+" "+pdfN(y)+" l S")}return}
+  need=b.before+lh;if(b.keep){nx=blocks[bi+1];need=b.before+lh*b.lines.length+(nx?nx.before+(nx.rules?nx.z*2:nx.z*1.38):0)}
+  if(y<H-M){if(y-need<bot)page();else y-=b.before}
+  b.lines.forEach(function(ln,li){if(y-lh<bot)page();y-=lh;var by=y+lh-b.z;
+   if(b.bullet&&li===0)put("BT /F1 "+pdfN(b.z)+" Tf "+pdfN(M+b.indent-b.z*.9)+" "+pdfN(by)+" Td (\\225) Tj ET");
+   if(ln!=="")put("BT /F"+(b.f+1)+" "+pdfN(b.z)+" Tf "+pdfN(M+b.indent)+" "+pdfN(by)+" Td "+pdfStr(ln)+" Tj ET")})});
+ var n=pages.length,out="%PDF-1.4\n%\xE2\xE3\xCF\xD3\n",offs=[],kids=[],st,ft,d=new Date(),p2=function(v){return ("0"+v).slice(-2)};
+ function obj(k,body){offs[k]=out.length;out+=k+" 0 obj\n"+body+"\nendobj\n"}
+ for(i=0;i<n;i++)kids.push((7+2*i)+" 0 R");
+ obj(1,"<< /Type /Catalog /Pages 2 0 R /Lang (en-GB) /ViewerPreferences << /DisplayDocTitle true >> >>");
+ obj(2,"<< /Type /Pages /Count "+n+" /Kids ["+kids.join(" ")+"] >>");
+ obj(3,"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
+ obj(4,"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+ obj(5,"<< /Title (My GP appointment notes) /Creator (My GP notes planner, Taylor Tailored) /Producer (My GP notes 10.3) /CreationDate (D:"+d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate())+p2(d.getHours())+p2(d.getMinutes())+p2(d.getSeconds())+") >>");
+ pages.forEach(function(ops,k){ft="Page "+(k+1)+" of "+n;
+  ops.push("BT /F1 9 Tf "+pdfN(M)+" 34 Td (My GP appointment notes) Tj ET","BT /F1 9 Tf "+pdfN(W-M-pdfW(ft,0,9))+" 34 Td "+pdfStr(ft)+" Tj ET");
+  st=ops.join("\n");obj(6+2*k,"<< /Length "+st.length+" >>\nstream\n"+st+"\nendstream");
+  obj(7+2*k,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+W+" "+H+"] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents "+(6+2*k)+" 0 R >>")});
+ var xr=out.length,tot=6+2*n;out+="xref\n0 "+tot+"\n0000000000 65535 f \n";
+ for(i=1;i<tot;i++)out+=("0000000000"+offs[i]).slice(-10)+" 00000 n \n";
+ out+="trailer\n<< /Size "+tot+" /Root 1 0 R /Info 5 0 R >>\nstartxref\n"+xr+"\n%%EOF\n";
+ var u=new Uint8Array(out.length);for(i=0;i<out.length;i++)u[i]=out.charCodeAt(i)&255;return u}
+function savePdf(full){var u;outStatus("");try{u=pdfBuild(full)}catch(e){u=false}
+ if(u===null){saveHelp(full,"Your notes use letters or symbols that this PDF cannot show. Use your device\u2019s Print instead, as below.");return}
+ if(!u){outStatus("Sorry, saving did not work. Please use Print my notes instead.");return}
+ try{var b=new Blob([u],{type:"application/pdf"}),url=URL.createObjectURL(b),a=h("a",{href:url,download:"my-gp-notes.pdf"});document.body.append(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},4000);
+  outStatus("Saved as my-gp-notes.pdf. Look in your Downloads folder.")}catch(e){outStatus("Sorry, saving did not work. Please use Print my notes instead.")}}
+
+/* While packs are off, a pack item a visitor ticked earlier is listed in the tick view (so it shows as a chip, is counted
+   and can be unticked), and is taken off that list once unticked. An unticked pack item is also cleared from the top three. */
+function packSync(){if(DATA.packsOn)return;DATA.packs.forEach(function(pk){pk.prompts.forEach(function(x){var l=lab(norm(x)),id="arr|"+pk.key+"|"+l,on=(S[pk.key]||[]).indexOf(l)>-1,i;
+  if(on&&!TBY[id])tadd("arr",pk.key,l,"Things I have noticed","worry",pk.id);
+  if(!on){if(TBY[id]){i=TI.indexOf(TBY[id]);if(i>-1)TI.splice(i,1);delete TBY[id]}
+   (S.top3||[]).forEach(function(v,n){if(v&&(v===l||v===id||String(v).slice(-l.length-1)==="|"+l))S.top3[n]=""})}})})}
+var _tick13=tickView;tickView=function(){packSync();return _tick13.apply(this,arguments)};
+var _sec13=sections;sections=function(){packSync();return _sec13.apply(this,arguments)};
+
 /* ---------- boot ---------- */
 $("#btnUrgent").onclick=urgentDlg;$("#btnDisplay").onclick=displayDlg;$("#btnHelp").onclick=function(){helpDlg()};$("#btnHide").onclick=hideScreen;$("#btnPrivacy").onclick=privacyDlg;$("#btnSources").onclick=sourcesDlg;$("#btnHome").onclick=function(){mode="home";route()};$("#btnClear").onclick=clearDlg;
 window.addEventListener("beforeunload",function(e){if(dirty()&&!example){e.preventDefault();e.returnValue=""}});
 applyPrefs();if(window.matchMedia)try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",applyPrefs)}catch(e){}
 mode="home";route();
-window.__gp={S:function(){return S},load:function(o){S=Object.assign(blank(),o)},DATA:DATA,v:"10.2.0",mode:function(){return mode},hosted:function(){return HOSTED},appMode:function(){return APPMODE}};
+window.__gp={S:function(){return S},load:function(o){S=Object.assign(blank(),o)},DATA:DATA,v:"10.3.0",mode:function(){return mode},hosted:function(){return HOSTED},appMode:function(){return APPMODE}};
 })();
 </script>
 </body>
