@@ -56,6 +56,9 @@ wr(path.join(OUT, 'README.md'), `# Taylor Tailored Health: web host branch\n\nTh
 const patch = path.join(ROOT, 'tools/patch-planner.py');
 if (fs.existsSync(patch)) execFileSync('python3', [patch, path.join(ROOT, 'extracted'), path.join(OUT, 'gp-notes/index.html'), VERSION, DATE], { stdio: 'inherit' });
 
+// 5b. Mind preview: one self-contained file with its own strict CSP (no network). Not linked from the main site yet.
+if (fs.existsSync(path.join(SRC, 'mind/index.html'))) wr(path.join(OUT, 'mind/index.html'), rd(path.join(SRC, 'mind/index.html')));
+
 // 6. offline worker: every file of the site except itself
 const walk = (d, pre = '') => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name), pre + e.name + '/') : [pre + e.name]));
 const files = walk(OUT).filter((f) => !/^(sw\.js|CNAME|README\.md|\.nojekyll|robots\.txt|sitemap\.xml|404\.html)$/.test(f) && !/og\.png$/.test(f)).map((f) => (f === 'index.html' ? './' : f.replace(/index\.html$/, '')));

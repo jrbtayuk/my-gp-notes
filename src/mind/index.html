@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-theme="light" data-size="0">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Taylor Tailored Health — Mind (preview)</title>
+<style>
+:root{--fs:18px;--navy:#112D3B;--teal:#086B68;--bg:#F6F9F8;--card:#fff;--ink:#172F37;--mut:#48616A;--soft:#DCEFE9;--line:#7a909a;--warn:#7a1020;--focus:#b35c00;--btn:3.1rem;--lh:1.6}
+html[data-theme=dark]{--bg:#0d1f28;--card:#13303c;--ink:#eef6f5;--mut:#c3d4d8;--soft:#1d4a52;--line:#8fb0b6;--teal:#7fd6cf;--navy:#eef6f5;--warn:#ffb4bd;--focus:#ffd666}
+html[data-theme=contrast]{--bg:#fff;--card:#fff;--ink:#000;--mut:#000;--soft:#fff3a0;--line:#000;--teal:#000;--navy:#000;--warn:#000;--focus:#0000d0}
+html[data-size="1"]{--fs:22px}html[data-size="2"]{--fs:26px}
+html[data-calm=on] *{animation:none!important;transition:none!important}
+html{font-size:var(--fs)}*{box-sizing:border-box}
+body{overflow-x:hidden;margin:0;background:var(--bg);color:var(--ink);font-family:"Atkinson Hyperlegible",Verdana,"Segoe UI",Arial,sans-serif;line-height:var(--lh);padding-bottom:env(safe-area-inset-bottom)}
+:focus-visible{outline:.2rem solid var(--focus);outline-offset:.15rem}
+.skip{position:absolute;left:-999px}.skip:focus{left:.5rem;top:.5rem;background:var(--card);padding:.5rem;z-index:9}
+header{background:var(--navy);color:#fff;padding:.6rem 1rem;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:space-between}
+html[data-theme=dark] header,html[data-theme=contrast] header{background:var(--card);color:var(--ink);border-bottom:2px solid var(--line)}
+header b{font-size:1rem}
+button,.btn{font:inherit;min-height:var(--btn);min-width:var(--btn);padding:.5rem 1rem;border-radius:.7rem;border:2px solid var(--teal);background:var(--card);color:var(--ink);cursor:pointer}
+button.p{background:var(--teal);color:#fff}html[data-theme=dark] button.p{color:#06202a}
+button.u{background:var(--warn);color:#fff;border-color:var(--warn);font-weight:700}html[data-theme=dark] button.u{color:#210008}
+button[aria-pressed=true],button.on{background:var(--soft);border-width:3px}
+main{max-width:46rem;margin:0 auto;padding:1rem}
+h1{font-size:1.6rem;margin:.4rem 0}h2{font-size:1.25rem}
+.grid{display:grid;gap:.8rem;grid-template-columns:repeat(auto-fit,minmax(min(14rem,100%),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:1rem}
+.tile{text-align:left;display:block;width:100%;min-height:6rem}.tile small{display:block;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem}
+textarea,select,input[type=text]{font:inherit;width:100%;min-height:var(--btn);padding:.5rem;border:2px solid var(--line);border-radius:.6rem;background:var(--card);color:var(--ink)}
+textarea{min-height:7rem}
+label{display:block;margin:.6rem 0 .2rem;font-weight:700}
+.note{background:var(--soft);border-radius:.8rem;padding:.7rem;margin:.8rem 0}
+.row{display:flex;gap:.6rem;flex-wrap:wrap;margin:.8rem 0}
+nav.bot{position:sticky;bottom:0;background:var(--card);border-top:2px solid var(--line);display:flex;justify-content:space-around;padding:.3rem}
+nav.bot button{flex:1;border:0;margin:0 .1rem;font-size:.85rem}
+dialog{max-width:36rem;width:calc(100% - 2rem);border:3px solid var(--warn);border-radius:1rem;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#000a}
+.sw{display:flex;align-items:center;gap:.6rem;padding:.4rem 0;border-bottom:1px solid var(--line)}.sw input{width:1.6rem;height:1.6rem}
+pre{white-space:pre-wrap;font:inherit;background:var(--card);border:1px solid var(--line);padding:.8rem;border-radius:.6rem}
+@media print{header,nav.bot,.noprint,.row{display:none!important}body{background:#fff;color:#000}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+ <b>Taylor Tailored Health — Mind <small>(preview)</small></b>
+ <span class="row" style="margin:0">
+  <button id="easy" aria-pressed="false">Make this easier</button>
+  <button class="u" id="urgent">I need urgent help</button>
+ </span>
+</header>
+<main id="main" tabindex="-1" aria-live="polite"></main>
+<nav class="bot" aria-label="Main">
+ <button data-go="home">Home</button><button data-go="checkin">Check in</button><button data-go="tools">Tools</button><button data-go="history">My history</button><button data-go="reports">Reports</button>
+</nav>
+
+<dialog id="dlg" aria-labelledby="dt">
+ <h2 id="dt">Urgent help</h2>
+ <p><b>If you or someone else is in immediate danger, call your local emergency number now.</b> This page is not monitored by anyone and cannot contact anyone for you.</p>
+ <label for="ctry">Where are you?</label>
+ <select id="ctry"></select>
+ <div id="nums" class="note" aria-live="polite"></div>
+ <p>If you are unsure what to do, you could tell someone near you how you feel, or move away from anything you could use to hurt yourself.</p>
+ <div class="row"><button class="p" id="dx">Close</button></div>
+ <small>Numbers are a starter list awaiting verification against official sources and independent clinical review. Do not rely on them alone.</small>
+</dialog>
+
+<script>
+"use strict";
+/* ---- data ---- */
+var HELP={
+ "United Kingdom":["Emergency: 999 (or 112)","NHS 111, then choose the mental health option (England)","Samaritans: 116 123 (free, any time)","Shout: text SHOUT to 85258"],
+ "Ireland":["Emergency: 999 or 112","Samaritans: 116 123"],
+ "United States":["Emergency: 911","Call or text 988 (Suicide and Crisis Lifeline)"],
+ "Canada":["Emergency: 911","Call or text 988"],
+ "Australia":["Emergency: 000","Lifeline: 13 11 14"],
+ "Elsewhere / not sure":["Call your local emergency number (112 works in many countries).","Contact a local crisis line or a doctor.","Find a Helpline: findahelpline.com (check it opens for your country)"]
+};
+var EMO=["Happy","Content","Hopeful","Calm","Motivated","Excited","Sad","Lonely","Anxious","Angry","Frustrated","Irritable","Guilty","Ashamed","Embarrassed","Confused","Overwhelmed","Emotionally numb","Disconnected","Exhausted","Restless","Grieving","Uncertain","Unable to identify my feelings"];
+var INT=["Barely there","Mild","Noticeable","Strong","Overwhelming"];
+var CTX=["Sleep","Physical pain","Work","Relationships","Money","Family","Social","Exercise","Medication change","Alcohol or substances","Health concern","A significant event","Physical illness","Unknown cause","Prefer not to say"];
+var BODY=["Tight chest","Racing heart","Muscle tension","Stomach discomfort","Headache","Shaking","Fatigue","Restlessness","No noticeable sensation"];
+var SECTIONS=[
+ ["mood","Mood and feelings"],["symptoms","Symptoms I have noticed"],["sleep","Sleep and energy"],["func","Day-to-day impact"],["meds","Medication (as I report it)"],
+ ["diag","Diagnoses I have been told about"],["rel","Relationships"],["trauma","Trauma"],["sub","Alcohol or substance use"],["work","Employment"],
+ ["money","Money worries"],["fam","Family circumstances"],["neuro","Neurodiversity reflections"],["safety","Safety concerns"],["journal","Private journal entries"],["comm","Communication and support preferences"]
+];
+var SENSITIVE={trauma:1,sub:1,rel:1,money:1,fam:1,neuro:1,safety:1,journal:1,diag:1,meds:1};
+var RECIP={
+ "GP or doctor":["mood","symptoms","sleep","func","meds","diag","comm"],
+ "Therapist or counsellor":["mood","symptoms","sleep","func","rel","comm"],
+ "Employer or workplace":["func","comm"],
+ "Family or friend":["comm"],
+ "Personal copy":["mood","symptoms","sleep","func","meds","diag","rel","work","comm"]
+};
+/* ---- state (memory only by default; nothing is stored unless the user chooses) ---- */
+var S={view:"home",easy:false,persist:false,checkins:[],cur:{emo:[],int:2,ctx:[],body:[]},rep:{recipient:"GP or doctor",inc:{mood:1,symptoms:1,sleep:1,func:1,meds:1,diag:1,comm:1},text:{},range:"Last 4 weeks",paper:"A4"},step:0,demo:false};
+var KEY="tt-mind-v0";
+function load(){try{var j=localStorage.getItem(KEY);if(j){var o=JSON.parse(j);S.checkins=o.checkins||[];S.persist=true;}}catch(e){}}
+function save(){try{if(S.persist)localStorage.setItem(KEY,JSON.stringify({checkins:S.checkins}));else localStorage.removeItem(KEY);}catch(e){}}
+function wipe(){S.checkins=[];S.rep.text={};try{localStorage.removeItem(KEY)}catch(e){}}
+/* ---- helpers ---- */
+function $(s){return document.querySelector(s)}
+function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function chips(list,sel,name,exclusive){return '<div class="chips" role="group">'+list.map(function(x,i){var on=sel.indexOf(x)>-1;return '<button type="button" aria-pressed="'+on+'" data-chip="'+name+'" data-v="'+esc(x)+'">'+esc(x)+'</button>'}).join('')+'</div>'}
+function go(v){S.view=v;S.step=0;render();$("#main").focus()}
+/* ---- views ---- */
+var V={};
+V.home=function(){
+ var t=[["talk","I want to talk through something","Not built yet. Needs clinical review first.",0],["checkin","I want to understand how I am feeling","About 30 seconds",1],["self","I want to understand myself better","Planned: reflection pathways",0],["cope","I need help coping right now","Grounding and slow breathing, about 2 minutes",1],["prep","I am preparing for an appointment","About 3 minutes",1],["reports","I want to create a mental health summary","You choose what is included",1]];
+ return '<h1>How can we help you today?</h1><p>Nothing here needs an account. Nothing is saved unless you choose.</p><div class="grid">'+t.map(function(x){return '<button class="tile'+(x[3]?'':'" aria-disabled="true')+'" data-tile="'+x[0]+'"><b>'+x[1]+'</b><small>'+x[2]+'</small></button>'}).join('')+'</div>'+
+ '<div class="note">This is not a therapist, a diagnosis or an emergency service. It helps you notice, organise and explain how you feel.</div>'+
+ '<p><button id="demo">See it with fictional example data</button></p>';
+};
+V.checkin=function(){
+ var c=S.cur,steps=["How are you feeling?","How strong is it?","Anything connected? (optional)","Anything in your body? (optional)","Done"];
+ var h='<h1>Check in</h1><p>Step '+(S.step+1)+' of 5: <b>'+steps[S.step]+'</b></p>';
+ if(S.step==0)h+='<p>Choose as many as fit.</p>'+chips(EMO,c.emo,"emo");
+ if(S.step==1)h+='<div class="chips" role="radiogroup">'+INT.map(function(x,i){return '<button type="button" role="radio" aria-checked="'+(c.int==i)+'" class="'+(c.int==i?'on':'')+'" data-int="'+i+'">'+x+'</button>'}).join('')+'</div>';
+ if(S.step==2)h+=chips(CTX,c.ctx,"ctx");
+ if(S.step==3)h+=chips(BODY,c.body,"body")+'<div class="note">Physical symptoms are not always caused by feelings. If something new, severe or worrying is happening in your body, speak to a doctor or call your local health line.</div>';
+ if(S.step==4)h+='<p>You chose: <b>'+esc(c.emo.join(", ")||"nothing specific")+'</b> ('+INT[c.int]+').</p><label for="n">Anything to add? (optional)</label><textarea id="n"></textarea><div class="note">Save this check-in?</div><div class="row"><button class="p" id="sv" data-save="mem">Keep for this visit only</button><button id="sv2" data-save="dev">Save on this device</button></div>';
+ h+='<div class="row">'+(S.step>0?'<button id="back">Back</button>':'')+(S.step<4?'<button class="p" id="next">'+(S.step==0&&!c.emo.length?'Skip':'Next')+'</button>':'')+'</div>';
+ return h;
+};
+V.tools=function(){
+ return '<h1>Tools</h1><div class="card"><h2>Grounding: 5 things</h2><p>About 2 minutes. You can stop at any time.</p><ol><li>Name 5 things you can see.</li><li>Name 4 things you can feel touching you.</li><li>Name 3 things you can hear.</li><li>Name 2 things you can smell, or like the smell of.</li><li>Name 1 thing you can taste, or one slow breath.</li></ol></div>'+
+ '<div class="card"><h2>Slow breathing</h2><p>Breathe in gently for about 4. Out gently for about 6. Do this for a minute. If it makes you feel worse or dizzy, stop and breathe normally.</p></div>'+
+ '<div class="card"><h2>Thought check (CBT-informed)</h2><label for="t1">What happened?</label><textarea id="t1"></textarea><label for="t2">What went through my mind?</label><textarea id="t2"></textarea><label for="t3">What do I know for certain, and what am I assuming?</label><textarea id="t3"></textarea><label for="t4">What would I say to a friend?</label><textarea id="t4"></textarea><small>Nothing typed here is stored or sent.</small></div>'+
+ '<div class="note">Exercises are self-help ideas, not treatment. If distress is lasting or getting worse, consider talking to a professional.</div>';
+};
+V.history=function(){
+ if(!S.checkins.length)return '<h1>My history</h1><p>No check-ins yet. Do one from <b>Check in</b>.</p>';
+ var h='<h1>My history</h1><p>Text list, newest first. '+S.checkins.length+' check-in(s).</p><ul>';
+ S.checkins.slice().reverse().forEach(function(c,i){h+='<li>'+esc(c.d)+': '+esc(c.emo.join(", ")||"no feeling chosen")+' ('+INT[c.int]+')'+(c.ctx.length?'. Connected: '+esc(c.ctx.join(", ")):'')+(c.body.length?'. Body: '+esc(c.body.join(", ")):'')+(c.note?'. Note: '+esc(c.note):'')+'</li>'});
+ h+='</ul><div class="note">Patterns need many check-ins and show association only, never cause. Pattern insights are off in this preview.</div><div class="row"><button id="wipe">Delete all my check-ins</button></div>';
+ return h;
+};
+V.reports=function(){
+ var r=S.rep,h='<h1>Create a summary</h1><label for="rc">Who is it for?</label><select id="rc">'+Object.keys(RECIP).map(function(k){return '<option'+(k==r.recipient?' selected':'')+'>'+k+'</option>'}).join('')+'</select>';
+ h+='<label for="rg">Period</label><select id="rg">'+["Last 2 weeks","Last 4 weeks","Last 3 months","Whole history"].map(function(k){return '<option'+(k==r.range?' selected':'')+'>'+k+'</option>'}).join('')+'</select>';
+ h+='<h2>What to include</h2><p>Sensitive sections are off unless you switch them on.</p>';
+ SECTIONS.forEach(function(s){var on=!!r.inc[s[0]];h+='<div class="sw"><input type="checkbox" id="i_'+s[0]+'" data-inc="'+s[0]+'"'+(on?' checked':'')+'><label for="i_'+s[0]+'" style="margin:0;font-weight:400">'+s[1]+(SENSITIVE[s[0]]?' <small>(sensitive)</small>':'')+'</label></div>'});
+ h+='<div class="row"><button class="p" id="pv">Preview and edit</button></div>';
+ if(S.step==1)h+=preview();
+ return h;
+};
+function preview(){
+ var r=S.rep,inc=SECTIONS.filter(function(s){return r.inc[s[0]]}),ex=SECTIONS.filter(function(s){return !r.inc[s[0]]});
+ var recent=S.checkins.slice(-10);
+ var body="PREPARED BY THE INDIVIDUAL USING TAYLOR TAILORED HEALTH.\nThis document contains self-reported information and is intended to support discussion with a healthcare professional. It is not a diagnosis, medical record or clinical opinion.\n\nFor: "+r.recipient+"\nPeriod: "+r.range+"\nDate prepared: "+new Date().toLocaleDateString("en-GB")+"\n\n";
+ inc.forEach(function(s){body+=s[1].toUpperCase()+"\n";
+  if(s[0]=="mood"){body+=(recent.length?recent.map(function(c){return "- "+c.d+": "+(c.emo.join(", ")||"not specified")+" ("+INT[c.int]+")"}).join("\n"):"- (No check-ins recorded. Add your own words here.)")+"\n"}
+  else body+="(Write in your own words here.)\n";
+  body+="\n"});
+ body+="MAIN PRIORITIES AND QUESTIONS\n(Write what you most want to cover.)\n";
+ return '<h2>Preview (editable)</h2><div class="note"><b>To:</b> '+esc(r.recipient)+'<br><b>Included:</b> '+(inc.map(function(s){return s[1]}).join("; ")||"nothing")+'<br><b>Left out:</b> '+(ex.map(function(s){return s[1]}).join("; ")||"nothing")+'<br>Contains your own words only. Nothing is sent anywhere.'+(inc.some(function(s){return SENSITIVE[s[0]]})?'<br><b>Warning:</b> this includes sensitive sections.':'')+'</div><label for="pt">Edit before you export</label><textarea id="pt" style="min-height:18rem">'+esc(body)+'</textarea><div class="row noprint"><button id="cp">Copy</button><button id="dl">Save as text file</button><button id="pr">Print</button></div><small>Downloaded or printed copies may remain on this device. Delete them when no longer needed.</small>';
+}
+V.self=V.talk=function(){return '<h1>Coming later</h1><p>This part needs independent clinical review before it is built. See the plan in the project notes.</p><button data-go="home">Back</button>'};
+V.cope=V.tools;V.prep=function(){S.view="reports";S.rep.recipient="GP or doctor";["mood","symptoms","sleep","func","comm"].forEach(function(k){S.rep.inc[k]=true});return V.reports()};
+function render(){var f=V[S.view]||V.home;$("#main").innerHTML=f();var b=document.querySelectorAll("nav button");b.forEach(function(x){x.setAttribute("aria-current",x.dataset.go==S.view?"page":"false")})}
+/* ---- events ---- */
+document.addEventListener("click",function(e){
+ var t=e.target.closest("button");if(!t)return;
+ if(t.dataset.go)return go(t.dataset.go);
+ if(t.dataset.tile){if(t.getAttribute("aria-disabled"))return;var m={checkin:"checkin",cope:"tools",prep:"reports",reports:"reports"};return go(m[t.dataset.tile]||"home")}
+ if(t.dataset.chip){var a=S.cur[t.dataset.chip],v=t.dataset.v,i=a.indexOf(v);if(i>-1)a.splice(i,1);else a.push(v);return render()}
+ if(t.dataset.int){S.cur.int=+t.dataset.int;return render()}
+ if(t.id=="next"){S.step++;return render()}
+ if(t.id=="back"){S.step--;return render()}
+ if(t.dataset.save){var c={d:new Date().toLocaleString("en-GB"),emo:S.cur.emo.slice(),int:S.cur.int,ctx:S.cur.ctx.slice(),body:S.cur.body.slice(),note:($("#n")||{}).value||""};S.checkins.push(c);S.persist=t.dataset.save=="dev";save();S.cur={emo:[],int:2,ctx:[],body:[]};S.step=0;S.view="history";return render()}
+ if(t.id=="wipe"){if(confirm("Delete all check-ins from this device?")){wipe();render()}return}
+ if(t.id=="pv"){S.step=1;return render()}
+ if(t.id=="cp"){var x=$("#pt");x.select();return navigator.clipboard?navigator.clipboard.writeText(x.value):document.execCommand("copy")}
+ if(t.id=="dl"){var b=new Blob([$("#pt").value],{type:"text/plain"}),a2=document.createElement("a");a2.href=URL.createObjectURL(b);a2.download="mental-health-summary.txt";a2.click();return}
+ if(t.id=="pr")return window.print();
+ if(t.id=="demo"){S.checkins=[{d:"01/12/2026 (fictional)",emo:["Anxious","Exhausted"],int:3,ctx:["Sleep","Work"],body:["Tight chest"],note:"Example only"},{d:"05/12/2026 (fictional)",emo:["Calm"],int:1,ctx:[],body:[],note:""}];S.persist=false;return go("history")}
+ if(t.id=="easy"){S.easy=!S.easy;t.setAttribute("aria-pressed",S.easy);document.documentElement.dataset.size=S.easy?"1":"0";return}
+ if(t.id=="urgent")return openHelp();
+ if(t.id=="dx")return $("#dlg").close();
+});
+document.addEventListener("change",function(e){var t=e.target;
+ if(t.dataset.inc){S.rep.inc[t.dataset.inc]=t.checked;S.step=0;return render()}
+ if(t.id=="rc"){S.rep.recipient=t.value;S.rep.inc={};(RECIP[t.value]||[]).forEach(function(k){S.rep.inc[k]=true});return render()}
+ if(t.id=="rg"){S.rep.range=t.value;return render()}
+ if(t.id=="ctry")showNums();
+});
+function showNums(){var c=$("#ctry").value;$("#nums").innerHTML="<ul>"+HELP[c].map(function(x){return "<li>"+esc(x)+"</li>"}).join("")+"</ul>"}
+function openHelp(){var s=$("#ctry");if(!s.options.length)s.innerHTML=Object.keys(HELP).map(function(k){return "<option>"+k+"</option>"}).join("");showNums();$("#dlg").showModal()}
+load();render();
+</script>
+</body>
+</html>
