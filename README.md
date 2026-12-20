@@ -1,9 +1,11 @@
 # Taylor Tailored Health: web host branch
 
-This branch (`gh-pages`) is the static site served at https://health.taylortailored.co.uk.
+This branch (`gh-pages`) is the static site served at https://health.taylortailored.co.uk (version 11.0.0, built 2026-12-20).
 It is separate from `main`, which holds the My GP Notes Android app.
 
-- `gp-notes/index.html` is the My GP Notes planner (one self-contained file). It is shown inside
-  https://www.taylortailored.co.uk/gp-notes in a frame.
-- The files here are build output. The source, tests and tracker live in the Taylor Tailored Health project
-  (`TRACKER.md`). Do not edit these files by hand.
+- `index.html` and `assets/`: the Taylor Tailored Health app (health notebook, reports, privacy dashboard).
+- `gp-notes/index.html`: the My GP Notes appointment planner (one self-contained file). It is also shown inside https://www.taylortailored.co.uk/gp-notes in a frame.
+- `privacy/`, `accessibility/`, `about/`: plain pages.
+- `sw.js`: keeps the site's own files so it opens offline.
+
+These files are build output. The source is on the `health-source` branch. Do not edit these files by hand.

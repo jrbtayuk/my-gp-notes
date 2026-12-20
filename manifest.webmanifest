@@ -1,0 +1,25 @@
+{
+  "id": "/",
+  "name": "Taylor Tailored Health",
+  "short_name": "Health",
+  "description": "A free health notebook and appointment planner. Your notes stay on your device.",
+  "lang": "en-GB",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F7F6F1",
+  "theme_color": "#0E2B38",
+  "categories": ["health", "medical", "productivity"],
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Prepare for an appointment", "short_name": "Prepare", "url": "./#/prepare" },
+    { "name": "Record a symptom", "short_name": "Symptom", "url": "./#/symptoms/new" },
+    { "name": "Medicines", "short_name": "Medicines", "url": "./#/medicines" }
+  ]
+}
