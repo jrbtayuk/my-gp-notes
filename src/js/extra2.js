@@ -12,6 +12,12 @@ import { subLink, cantNote } from './views.js';
 import { VERSION } from './_version.gen.js';
 
 // ---------- passport ----------
+// A part of a long screen that stays folded until it is wanted. It opens by itself when something in it is filled in.
+function fold(title, ...kids) {
+  const box = h('div', { class: 'in-more stack-lg' }, kids);
+  const used = Array.from(box.querySelectorAll('input,textarea,select')).some((e) => (e.type === 'checkbox' || e.type === 'radio') ? e.checked : !!e.value);
+  return h('details', { class: 'more fold', open: used }, h('summary', {}, h('span', { class: 'fold-t' }, title), h('span', { class: 'muted small', style: { 'font-weight': '400' } }, t('optional')), icon('chevron-down')), box);
+}
 function passport() {
   const cx = st.ctx(); const p = st.cur().passport; const status = h('span', { class: 'small muted', role: 'status' });
   // the save goes to the person this screen was opened for, or nowhere
@@ -27,8 +33,8 @@ function passport() {
     h('section', { class: 'stack' }, h('h2', {}, t('Emergency contacts')), contacts),
     h('section', { class: 'stack-lg' }, h('h2', {}, t('Allergies, conditions and medicines')), h('p', { class: 'muted' }, t('These come from your lists, so you only write them once.')), h('ul', { class: 'list' }, [subLink('allergies'), subLink('conditions'), subLink('meds')].map((u) => u.firstChild)),
       F('noAllergies', 'I have no allergies that I know of', 'toggle'), p.allergyNote || p.conditionNote || p.medNote ? h('div', { class: 'stack-lg' }, h('p', { class: 'muted small' }, t('Notes carried over from the earlier version:')), p.allergyNote ? F('allergyNote', 'Allergies (earlier note)', 'area') : null, p.conditionNote ? F('conditionNote', 'Conditions (earlier note)', 'area') : null, p.medNote ? F('medNote', 'Medicines (earlier note)', 'area') : null) : null),
-    h('section', { class: 'stack-lg' }, h('h2', {}, t('How to communicate with me')), F('comms', 'What helps when someone talks with you?', 'many', { opts: COMMS, own: 1 }), F('access', 'Is there anything a clinic should know to make a visit easier?', 'many', { opts: ACCESS, own: 1 }), F('languages', 'Languages you speak', 'text'), F('interpreter', 'I need an interpreter', 'toggle')),
-    h('section', { class: 'stack-lg' }, h('h2', {}, t('Other things to know')), F('devices', 'Implants or medical devices', 'text', { hint: 'For example a pacemaker, a joint replacement or an insulin pump.' }), F('prefs', 'What matters to you about your care?', 'area', { hint: 'For example “I want to stay at home if I can” or “please include my daughter in decisions”.' }), F('gp', 'Your {gp} practice', 'text'), F('pharmacy', 'Your usual pharmacy', 'text'), F('blood', 'Blood group, if you know it', 'text'), F('notes', 'Anything else a clinician should know', 'area')),
+    fold(t('How to communicate with me'), F('comms', 'What helps when someone talks with you?', 'many', { opts: COMMS, own: 1 }), F('access', 'Is there anything a clinic should know to make a visit easier?', 'many', { opts: ACCESS, own: 1 }), F('languages', 'Languages you speak', 'text'), F('interpreter', 'I need an interpreter', 'toggle')),
+    fold(t('Other things to know'), F('devices', 'Implants or medical devices', 'text', { hint: 'For example a pacemaker, a joint replacement or an insulin pump.' }), F('prefs', 'What matters to you about your care?', 'area', { hint: 'For example “I want to stay at home if I can” or “please include my daughter in decisions”.' }), F('gp', 'Your {gp} practice', 'text'), F('pharmacy', 'Your usual pharmacy', 'text'), F('blood', 'Blood group, if you know it', 'text'), F('notes', 'Anything else a clinician should know', 'area')),
     h('div', { class: 'row' }, linkBtn('card', t('Show my emergency card'), '', 'siren'), linkBtn('reports/passport', t('See it as a report'), 'sec', 'printer'), status));
   mount(node, t('Health passport'));
 }
@@ -126,7 +132,7 @@ function lockSettings() {
   const pw = (id, label, auto, hint) => { const i = h('input', { class: 'in mid', type: 'password', id, autocomplete: auto }); return [h('div', { class: 'field' }, h('label', { for: id }, t(label), hint ? h('span', { class: 'hint' }, t(hint)) : null), i), i]; };
   const covers = h('div', { class: 'card flat stack-sm' }, h('h2', { class: 'h3' }, t('What the lock covers')),
     h('ul', { class: 'ticks' }, h('li', {}, t('Everything in this notebook for every person: symptoms, medicines, passport, readings and the rest.')), h('li', {}, t('Every photo you add.'))),
-    h('p', { class: 'small muted' }, t('It does not cover appointment notes you are part-way through in My GP Notes, your display settings, or files you have already saved or printed. While your notes are open on screen, anyone looking at the device can read them: use “Lock now” when you step away.')));
+    h('p', { class: 'small muted' }, t('It also covers your appointment notes in My GP Notes. It does not cover your display settings, or files you have already saved, shared or printed. While your notes are open on screen, anyone looking at the device can read them: use “Lock now” when you step away, or let it lock by itself.')));
   const node = h('div', { class: 'stack-lg' }, pageHead(t('Passphrase lock'), { lead: on ? t('The lock is on. Your notes and photos are stored encrypted on this device.') : t('Keep your notes and photos encrypted on this device. They can then only be opened with a passphrase you choose.'), back: ['settings', 'Settings'] }));
   if (!st.canEncrypt()) { node.append(h('p', { class: 'note warn' }, icon('triangle-alert'), h('span', {}, t('This browser cannot encrypt, so the lock is not available here.')))); return mount(node, t('Passphrase lock')); }
   if (!on) {
@@ -146,7 +152,9 @@ function lockSettings() {
     const change = async () => { if (p1.value.length < 8) return bad('Please use at least 8 characters for the new passphrase.'); if (p1.value !== p2.value) return bad('The two new passphrases are not the same.'); if (!(await check())) return; stt.textContent = t('Encrypting your notes again…'); const photos = await ph.readAllPlain();
       if (!(await st.disableLock())) return bad('The passphrase could not be changed. Nothing was changed.'); const ok = await st.enableLock(p1.value); await ph.writeAll(photos);
       if (!ok) { lockSettings(); return toast(t('The new passphrase could not be set, so the lock is now OFF. Turn it on again from this page.')); } toast(t('Passphrase changed.')); lockSettings(); };
+    const aid = nid('al'); const asel = h('select', { class: 'in mid', id: aid, onchange: () => { st.setSetting('autoLock', Number(asel.value)); st.touch(); toast(Number(asel.value) ? t('Your notes will lock after {n} minutes without use.', { n: asel.value }) : t('Your notes will stay open until you lock them or close the tab.')); } }, st.AUTO_CHOICES.map((n) => h('option', { value: String(n), selected: st.autoLockMin() === n }, n ? (n === 60 ? t('1 hour') : t('{n} minutes', { n })) : t('Never'))));
     node.append(h('div', { class: 'row' }, btn(t('Lock now'), () => { st.lockNow(); }, '', 'lock'), h('span', { class: 'small muted' }, t('Closes your notes on this device until the passphrase is typed again.'))),
+      h('div', { class: 'field' }, h('label', { for: aid }, t('Lock by itself after')), asel, h('p', { class: 'small muted' }, t('Counted from the last time you touched or typed on this tab. Anything you were part-way through typing is not kept.'))),
       covers, h('section', { class: 'stack-lg' }, h('h2', {}, t('Change the passphrase or turn the lock off')), fc, h('details', { class: 'more' }, h('summary', {}, t('Change the passphrase'), icon('chevron-down')), h('div', { class: 'in-more stack-lg' }, f1, f2, h('div', {}, btn(t('Change the passphrase'), change, 'sec', 'key-round')))), err, h('div', { class: 'row' }, btn(t('Turn the lock off'), off, 'danger', 'lock-open')), stt));
   }
   mount(node, t('Passphrase lock'));

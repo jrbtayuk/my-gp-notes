@@ -12,7 +12,7 @@ def rep(old, new, count=1):
     if c != count: raise SystemExit(f'patch expected {count} of {old[:70]!r}, found {c}')
     s = s.replace(old, new); n_total[0] += c
 short = '.'.join(ver.split('.')[:2])
-rep('<meta name="ttgp-version" content="10.3.0 (2026-12-19)">', f'<meta name="ttgp-version" content="{ver} ({date})">')
+rep('<meta name="ttgp-version" content="10.3.0 (2026-12-19)">', f'<meta name="ttgp-version" content="{ver} ({date})">\n<script>' + (root / 'src/planner-lock.js').read_text(encoding='utf-8') + '</script>')
 rep("font-src data:;", "font-src 'self' data:;")
 # fonts: the four embedded files go; the same faces now come from this site's own font files (shared with the notebook)
 before = len(s); s, k = re.subn(r'@font-face\{[^}]*url\(data:[^}]*\}', '', s)
@@ -46,6 +46,6 @@ rep('role:"img","aria-label":"My GP Notes by Taylor Tailored"}', 'role:"img","ar
 rep('/Producer (My GP notes 10.3)', f'/Producer (My GP notes {short})')
 rep(',v:"10.3.0",', f',v:"{ver}",')
 js = (root / 'src/planner-v11.js').read_text(encoding='utf-8')
-rep('\nwindow.__gp={', js + '\nwindow.__gp={')
+rep('\nwindow.__gp={', js + '\nwindow.__gp={save:function(){lastSaved="";autosave()},')
 out.parent.mkdir(parents=True, exist_ok=True); out.write_text(s, encoding='utf-8')
 print(f'planner {ver}: {n_total[0]} patches, {len(s.encode("utf-8")):,} bytes (was 335,100)')

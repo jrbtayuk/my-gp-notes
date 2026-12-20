@@ -51,6 +51,8 @@ export function render() {
     try { drawChrome(SECTION[seg[0]] || 'home'); fn(...m.slice(1)); } catch (e) { cannotShow(); }
     return;
   }
+  // an address that matches no screen (a mistyped or out-of-date link): say so, then show Home
+  if (path && path !== 'home') toast(t('That page was not found, so this is Home.'));
   go('home');
 }
 // Nothing about the error is logged or sent anywhere: the details could contain what the person typed.

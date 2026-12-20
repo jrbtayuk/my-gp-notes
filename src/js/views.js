@@ -74,7 +74,7 @@ function home() {
     main.append(h('section', { class: 'next', 'aria-label': t('Your next appointment') },
       h('div', { class: 'cal', 'aria-hidden': 'true' }, h('b', {}, monthShort(p.m).toUpperCase()), h('i', {}, p.d), h('u', {}, weekdayShort(up.date))),
       h('div', {}, h('p', { class: 'small', style: { 'font-weight': '700', color: '#BFE0DB' } }, [t('Next appointment'), lcFirst(relDay(up.date))].filter(Boolean).join(', ')), h('h2', {}, C.appts.title(up)), h('p', {}, [fmtDate(up.date, 'long'), fmtTime(up.time), up.who, up.where].filter(Boolean).join(', '))),
-      h('div', { class: 'acts' }, btn(st.plannerHasDraft() ? t('Carry on with my notes') : t('Prepare my notes'), openPlanner, '', 'clipboard-list'), linkBtn('appointments/' + up.id, t('Open'), 'sec'))));
+      h('div', { class: 'acts' }, btn(st.plannerHasDraft() ? t('Carry on with my notes') : t('Prepare my notes'), openPlanner, '', 'clipboard-list'), linkBtn('appointments/' + up.id, t('View details'), 'sec'))));
   } else {
     main.append(h('section', { class: 'next', 'aria-label': t('Prepare for an appointment') },
       h('span', { class: 'tile-ic', style: { background: '#1F4A5B', color: '#BFE0DB', 'inline-size': '3.5rem', 'block-size': '3.5rem' } }, icon('clipboard-list')),
@@ -119,8 +119,8 @@ function home() {
   mount(h('div', { class: 'home' }, main, aside), t('Home'), { wide: true });
 }
 function taskRow(x, redraw) {
-  const cb = h('input', { type: 'checkbox', checked: !!x.done, 'aria-label': t('Done: {x}', { x: x.text }), style: { 'inline-size': '1.6rem', 'block-size': '1.6rem', 'accent-color': 'var(--act)', flex: 'none' }, onchange: () => { x.done = cb.checked; st.put('tasks', x); toast(cb.checked ? t('Ticked off.') : t('Marked as not done.')); if (redraw) redraw(); } });
-  return h('li', {}, h('div', { class: 'item' }, cb, h('a', { class: 'tx', href: '#/actions/' + x.id, style: { color: 'inherit', 'text-decoration': x.done ? 'line-through' : 'none' } }, h('span', { class: 'tt' }, x.text), C.tasks.meta(x) ? h('span', { class: 'mt' }, C.tasks.meta(x)) : null)));
+  const cb = h('input', { type: 'checkbox', checked: !!x.done, 'aria-label': t('Done: {x}', { x: x.text }), onchange: () => { x.done = cb.checked; st.put('tasks', x); toast(cb.checked ? t('Ticked off.') : t('Marked as not done.')); if (redraw) redraw(); } });
+  return h('li', {}, h('div', { class: 'item task' }, h('label', { class: 'tickbox' }, cb), h('a', { class: 'tx', href: '#/actions/' + x.id, style: { color: 'inherit', 'text-decoration': x.done ? 'line-through' : 'none' } }, h('span', { class: 'tt' }, x.text), C.tasks.meta(x) ? h('span', { class: 'mt' }, C.tasks.meta(x)) : null)));
 }
 
 // ---------- more (phones) ----------
@@ -171,7 +171,7 @@ function listView(key) {
     clear(body);
     let rows = all;
     if (D.groups && all.length) {
-      const name = 'g' + key; const seg = h('div', { class: 'seg', role: 'radiogroup', 'aria-label': t('Show') });
+      const name = 'g' + key; const seg = h('div', { class: 'seg fit', role: 'radiogroup', 'aria-label': t('Show') });
       D.groups.forEach((g, i) => { const c = all.filter(g[1]).length; const inp = h('input', { type: 'radio', name, checked: group === i, onchange: () => { group = i; draw(); } }); seg.append(h('label', { class: 'chip' }, inp, h('span', {}, t(g[0]) + ' (' + c + ')'))); });
       body.append(seg); rows = all.filter(D.groups[group][1]);
     }

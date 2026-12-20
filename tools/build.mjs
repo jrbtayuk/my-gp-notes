@@ -5,7 +5,7 @@ const require = createRequire(import.meta.url);
 const need = (n) => { try { return require(n); } catch (e) { return require('/opt/npm-tools/node_modules/' + n); } }; // local install first, then the shared tools folder
 const esbuild = need('esbuild'); const sharp = need('sharp');
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..'); const SRC = path.join(ROOT, 'src'), OUT = path.join(ROOT, 'dist/site'), A = path.join(OUT, 'assets');
-const VERSION = '11.1.0', DATE = '2026-12-20';
+const VERSION = '11.1.1', DATE = '2026-12-20';
 const rd = (p) => fs.readFileSync(p, 'utf8'); const wr = (p, s) => { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, s); };
 const hash = (buf) => crypto.createHash('sha256').update(buf).digest('hex').slice(0, 10);
 fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(path.join(A, 'fonts'), { recursive: true });

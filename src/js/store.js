@@ -113,7 +113,7 @@ export function removeProfile(id) {
   if (id === 'me') return false;
   S.profiles = S.profiles.filter((p) => p.id !== id); delete S.data[id];
   if (S.active === id) { S.active = 'me'; if (!demo) ssSet(ACTIVE, 'me'); }
-  if (!demo) plannerKeysFor(id).forEach((k) => { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } });
+  if (!demo) plannerKeysFor(id).forEach((k) => { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } if (lockKey && ssGet(PMIR + k) != null) { ssSet(PMIR + k, null); ssSet(PDIRTY, '1'); } }); if (!demo && lockKey) plannerSync();
   save('profile'); return true;
 }
 export const displayName = (p) => (p.name || (p.id === 'me' ? 'Me' : 'Someone I support'));
@@ -203,8 +203,8 @@ function legacyReading(kind, val) {
 }
 
 // ---- the planner's saved past notes, read-only here. The example never shows the person's real ones. ----
-export function plannerHistory(pid) { if (demo) return []; const a = parse(lsGet('ttgp_hist' + plannerSuffix(pid || S.active)), []); return Array.isArray(a) ? a.filter(isObj) : []; }
-export function plannerHasDraft(pid) { if (demo) return false; const s = lsGet('ttgp_draft' + plannerSuffix(pid || S.active)); return !!s && s.length > 40; }
+export function plannerHistory(pid) { if (demo) return []; const a = parse(pGet('ttgp_hist' + plannerSuffix(pid || S.active)), []); return Array.isArray(a) ? a.filter(isObj) : []; }
+export function plannerHasDraft(pid) { if (demo) return false; const s = pGet('ttgp_draft' + plannerSuffix(pid || S.active)); return !!s && s.length > 40; }
 
 // ---- fictional example: held in memory only. Health notes are never written while it is open (display settings still are). ----
 export function enterDemo(data) { if (demo) return; real = S; demo = true; epoch++; S = normalise(data); setRegion(S.settings.region); applyPrefs(); emit('demo'); }
@@ -222,6 +222,8 @@ function describeKey(k) {
   if (k === UNREAD) return 'A copy of saved notes that could not be read, kept in case they can be recovered';
   if (k === LOCKED) return 'Your health notes, encrypted with your passphrase (all profiles)';
   if (k === PUB) return 'Region and which person is open, so My GP Notes matches while the notebook is locked (no names or notes)';
+  if (k === PLOCK) return 'Your My GP Notes appointment notes, encrypted with your passphrase';
+  if (k === PUNREAD) return 'An encrypted copy of appointment notes that could not be opened, kept in case it can be recovered';
   if (k === PREFS) return 'Display settings (text size, colours)';
   if (k === LEGACY) return 'Lists from the earlier version';
   if (k.indexOf('ttgp_draft') === 0) return 'Appointment notes in progress (My GP Notes)';
@@ -230,7 +232,7 @@ function describeKey(k) {
   return 'Other setting';
 }
 // A backup made while the notebook is open holds the notes themselves, so it does not depend on the lock's passphrase. (Give the backup its own passphrase.)
-export function exportAll() { const ls = {}; storedKeys().forEach((k) => { if (k !== LOCKED && k !== PUB) ls[k] = lsGet(k); }); if (lockKey) ls[KEY] = JSON.stringify(S); return { app: 'Taylor Tailored Health', v: 2, exported: new Date().toISOString(), ls }; }
+export function exportAll() { const ls = {}; storedKeys().forEach((k) => { if (k !== LOCKED && k !== PUB && k !== PLOCK && k !== PUNREAD) ls[k] = lsGet(k); }); if (lockKey) { ls[KEY] = JSON.stringify(S); Object.assign(ls, mirrorGet()); } return { app: 'Taylor Tailored Health', v: 2, exported: new Date().toISOString(), ls }; }
 // Restoring replaces what is on this device. Nothing is written until the file has been checked, and if the device
 // runs out of room part-way, everything is put back as it was. The result carries an undo for the same session.
 export function importAll(o) {
@@ -260,19 +262,19 @@ export function importAll(o) {
     return ok;
   };
   // with the lock on, restored notes are sealed again straight away, and an undo reopens the sealed copy
-  const reload = () => { demo = false; real = null; epoch++; const k = lockKey; load(); if (k && needUnlock) openLocked().then(() => emit('import')); else if (k && !needUnlock) { sealNow().then(() => { try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ } }); } emit('import'); };
+  const reload = () => { demo = false; real = null; epoch++; const k = lockKey; load(); if (k && needUnlock) openLocked().then(() => plannerOpen(true)).then(() => emit('import')); else if (k && !needUnlock) { sealNow().then(() => { try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ } return plannerOpen(true); }); } emit('import'); };
   // lists from the earlier version are copied into the notebook again (the copy skips anything already there)
   if (lists) { const s = parse(lsGet(KEY), null); if (isObj(s) && isObj(s.migrated) && s.migrated.ttgp_health) { delete s.migrated.ttgp_health; next[KEY] = JSON.stringify(s); } }
   if (!apply(next, full)) { apply(before, true); reload(); return { error: 'There was not enough room on this device to restore that file. Nothing was changed.' }; }
   reload();
   return { error: '', full, undo: () => { const ok = apply(before, true); reload(); return ok; } };
 }
-export function wipeAll() { storedKeys().forEach((k) => { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } }); ssSet(ACTIVE, null); ssSet(SKEY, null); lockKey = null; lockSalt = null; needUnlock = false; demo = false; real = null; epoch++; loadProblem = false; S = blankState(); setRegion('uk'); Object.assign(P, { size: 0, theme: 'auto', space: 0, big: 0, motion: 0, simple: 0, read: 0, one: 1, slow: 0 }); applyPrefs(); emit('wipe'); }
+export function wipeAll() { storedKeys().forEach((k) => { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } }); ssSet(ACTIVE, null); ssSet(SKEY, null); mirrorClear(); lockKey = null; lockSalt = null; needUnlock = false; demo = false; real = null; epoch++; loadProblem = false; S = blankState(); setRegion('uk'); Object.assign(P, { size: 0, theme: 'auto', space: 0, big: 0, motion: 0, simple: 0, read: 0, one: 1, slow: 0 }); applyPrefs(); emit('wipe'); }
 export function wipeColl(c) { const at = ctx(), a = coll(c); const old = a.splice(0, a.length); save(c); return () => { const d = dataFor(at); if (!d) return false; d[c].push(...old); save(c); return true; }; }
 export function counts(pid) { const d = S.data[pid || S.active], o = {}; let n = 0; COLLS.forEach((c) => { o[c] = d[c].length; n += d[c].length; }); o.total = n + (Object.keys(d.passport).length ? 1 : 0); return o; }
 
 // ---- encrypted backup file: AES-GCM with a key derived from a passphrase (PBKDF2, SHA-256, 250,000 rounds). Same format as the planner. ----
-const b64e = (u) => { let s = ''; u.forEach((c) => { s += String.fromCharCode(c); }); return btoa(s); };
+const b64e = (u) => { let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(s); };
 const b64d = (s) => { const r = atob(s), u = new Uint8Array(r.length); for (let i = 0; i < r.length; i++) u[i] = r.charCodeAt(i); return u; };
 const keyFor = (pass, salt) => crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']).then((k) => crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 250000, hash: 'SHA-256' }, k, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']));
 export async function encryptJSON(obj, pass) {
@@ -286,13 +288,57 @@ export async function decryptJSON(o, pass) {
 }
 export const canEncrypt = () => !!(window.crypto && crypto.subtle);
 
+// ---- My GP Notes under the lock ----
+// With the lock on, the planner's appointment notes (in progress and kept) are sealed in one item, like the notebook.
+// An unlocked tab works from its own copy in session storage, which the browser drops when the tab closes.
+const PLOCK = 'ttgp_locked', PUNREAD = 'tth_gp_unreadable', PMIR = 'ttgpm:', PMON = 'ttgpm_on', PDIRTY = 'ttgpm_dirty', ACT = 'tth_act';
+const plannerSens = (k) => typeof k === 'string' && (k.indexOf('ttgp_draft') === 0 || k.indexOf('ttgp_hist') === 0);
+function pGet(k) { return lockKey ? ssGet(PMIR + k) : lsGet(k); }
+function plainPlanner() { const o = {}; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (plannerSens(k)) o[k] = localStorage.getItem(k); } } catch (e) { /* none */ } return o; }
+function mirrorKeys() { const a = []; try { for (let i = 0; i < sessionStorage.length; i++) { const k = sessionStorage.key(i); if (k && k.indexOf(PMIR) === 0) a.push(k); } } catch (e) { /* none */ } return a; }
+function mirrorGet() { const o = {}; mirrorKeys().forEach((k) => { const v = ssGet(k); if (v != null) o[k.slice(PMIR.length)] = v; }); return o; }
+function mirrorClear() { mirrorKeys().forEach((k) => ssSet(k, null)); ssSet(PMON, null); ssSet(PDIRTY, null); }
+function mirrorSet(map) { mirrorKeys().forEach((k) => ssSet(k, null)); Object.keys(map).forEach((k) => ssSet(PMIR + k, map[k])); ssSet(PMON, '1'); ssSet(PDIRTY, null); }
+async function plannerSeal(map) { const box = await seal(JSON.stringify(map)); return lsSet(PLOCK, JSON.stringify({ v: 1, iv: box.iv, data: box.data })); }
+// Write this tab's copy to the sealed item if it has changes that have not reached it yet.
+async function plannerSync() { if (!lockKey || !ssGet(PMON) || !ssGet(PDIRTY)) return true; try { if (await plannerSeal(mirrorGet())) { ssSet(PDIRTY, null); return true; } } catch (e) { /* stays marked */ } return false; }
+// Bring this tab's copy up to date. Readable planner notes found on the device (from before the lock, or a restored
+// backup) are sealed and the readable copies removed. plainWins: a restore replaces what was sealed.
+async function plannerOpen(plainWins) {
+  if (!lockKey) return false;
+  try {
+    let map = {};
+    if (ssGet(PMON) && ssGet(PDIRTY) && !plainWins) map = mirrorGet(); // this tab was closed or moved on before its last change was sealed
+    else { const box = parse(lsGet(PLOCK), null); if (isObj(box)) { try { const o = JSON.parse(await unseal(box)); if (isObj(o)) Object.keys(o).forEach((k) => { if (plannerSens(k) && typeof o[k] === 'string') map[k] = o[k]; }); } catch (e) { if (lsGet(PUNREAD) == null) lsSet(PUNREAD, lsGet(PLOCK)); } } }
+    const plain = plainPlanner(), had = Object.keys(plain);
+    if (plainWins) Object.assign(map, plain); else had.forEach((k) => { if (!own(map, k)) map[k] = plain[k]; });
+    const changed = had.length || ssGet(PDIRTY) || (plainWins && lsGet(PLOCK) != null);
+    if (changed) { if (await plannerSeal(map)) had.forEach((k) => { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } }); }
+    mirrorSet(map); return true;
+  } catch (e) { ssSet(PMON, '1'); return false; }
+}
+// Turning the lock off: readable copies are written first, and the sealed item removed only if every one was stored.
+async function plannerClose() {
+  await plannerOpen(false); const map = mirrorGet(); let ok = true;
+  Object.keys(map).forEach((k) => { if (!lsSet(k, map[k])) ok = false; });
+  if (!ok) { Object.keys(map).forEach((k) => { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } }); return false; }
+  try { localStorage.removeItem(PLOCK); } catch (e) { /* ignore */ }
+  mirrorClear(); return true;
+}
+// ---- automatic lock ----
+export const AUTO_CHOICES = [5, 15, 30, 60, 0]; // minutes; 0 is never
+export function autoLockMin() { const n = Number(S.settings.autoLock); return AUTO_CHOICES.includes(n) ? n : 15; }
+const autoLockMs = () => autoLockMin() * 60000;
+export function touch() { if (lockKey) ssSet(ACT, String(Date.now())); }
+export function idleTooLong() { if (!lockKey) return false; const lim = autoLockMs(), last = Number(ssGet(ACT)) || 0; return !!lim && !!last && Date.now() - last > lim; }
+
 // ---- the lock itself ----
 const lockKeyFor = (pass, salt) => crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']).then((k) => crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 250000, hash: 'SHA-256' }, k, { name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']));
 // seal and open short strings (the notebook, and each photo) with the lock's key
 export async function seal(text) { const iv = crypto.getRandomValues(new Uint8Array(12)); const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, lockKey, new TextEncoder().encode(text)); return { iv: b64e(iv), data: b64e(new Uint8Array(ct)) }; }
 export async function unseal(o) { const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64d(o.iv) }, lockKey, b64d(o.data)); return new TextDecoder().decode(pt); }
 async function sealNow() {
-  const snap = JSON.stringify(S), pub = JSON.stringify({ region: S.settings.region, active: S.active, ids: S.profiles.map((p) => p.id) });
+  const snap = JSON.stringify(S), pub = JSON.stringify({ region: S.settings.region, active: S.active, ids: S.profiles.map((p) => p.id), auto: autoLockMin() });
   const box = await seal(snap); const ok = lsSet(LOCKED, JSON.stringify({ v: 1, salt: b64e(lockSalt), iv: box.iv, data: box.data })); lsSet(PUB, pub);
   lastSaveFailed = !ok; if (ok) askPersist(); else emit('savefail'); return ok;
 }
@@ -316,14 +362,16 @@ export async function unlock(pass) {
   const box = parse(lsGet(LOCKED), null); if (!isObj(box) || typeof box.salt !== 'string') return false;
   try { lockKey = await lockKeyFor(pass, b64d(box.salt)); } catch (e) { lockKey = null; return false; }
   if (!(await openLocked())) { lockKey = null; return false; }
-  epoch++; await stash(); emit('lock'); return true;
+  epoch++; await stash(); await plannerOpen(false); ssSet(ACT, String(Date.now())); emit('lock'); return true;
 }
 // Coming back to the page in the same tab: use the key this tab already holds.
 export async function resume() {
   const raw = ssGet(SKEY); if (!raw || !needUnlock) return false;
   try { lockKey = await crypto.subtle.importKey('raw', b64d(raw), { name: 'AES-GCM' }, true, ['encrypt', 'decrypt']); } catch (e) { lockKey = null; return false; }
   if (!(await openLocked())) { lockKey = null; ssSet(SKEY, null); return false; }
-  epoch++; return true;
+  // left alone for longer than the automatic lock allows (a closed laptop, a phone put down): ask again
+  const last = Number(ssGet(ACT)) || 0, lim = autoLockMs(); if (lim && last && Date.now() - last > lim) { await plannerOpen(false); await lockNow(); return false; }
+  epoch++; await plannerOpen(false); return true;
 }
 // Is this the passphrase? Checked against the sealed notes; nothing is changed.
 export async function verify(pass) {
@@ -336,17 +384,18 @@ export async function enableLock(pass) {
   lockSalt = crypto.getRandomValues(new Uint8Array(16));
   try { lockKey = await lockKeyFor(pass, lockSalt); if (!(await sealNow())) throw new Error('store'); } catch (e) { lockKey = null; lockSalt = null; try { localStorage.removeItem(LOCKED); localStorage.removeItem(PUB); } catch (x) { /* ignore */ } return false; }
   try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
-  await stash(); emit('lock'); return true;
+  await stash(); await plannerOpen(false); ssSet(ACT, String(Date.now())); emit('lock'); return true;
 }
 // Turn it off: the readable copy is written first, and the sealed one removed only if that worked.
 export async function disableLock() {
   if (!lockKey || needUnlock) return false; await writing;
   if (!lsSet(KEY, JSON.stringify(S))) return false;
+  if (!(await plannerClose())) { try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ } return false; }
   try { localStorage.removeItem(LOCKED); localStorage.removeItem(PUB); } catch (e) { /* ignore */ }
   lockKey = null; lockSalt = null; ssSet(SKEY, null); emit('lock'); return true;
 }
 // Lock now: this tab forgets the key and everything it had open.
-export async function lockNow() { if (!lockKey) return; await writing; lockKey = null; ssSet(SKEY, null); needUnlock = true; demo = false; real = null; epoch++; S = blankState(); emit('lock'); }
+export async function lockNow() { if (!lockKey) return; await writing; await plannerSync(); mirrorClear(); lockKey = null; ssSet(SKEY, null); needUnlock = true; demo = false; real = null; epoch++; S = blankState(); emit('lock'); }
 
 // Another tab (or the planner) changed storage: pick the change up instead of overwriting it.
 // The person this tab has open stays as it is. Only a change to the notebook itself is passed on.
@@ -354,6 +403,7 @@ export function watchOtherTabs(cb) {
   window.addEventListener('storage', (e) => {
     if (demo || !e.key || !OURS(e.key)) return;
     if (e.key === PREFS) { loadPrefs(); return; }
+    if (e.key === PLOCK) { if (lockKey && e.newValue && !ssGet(PDIRTY)) plannerOpen(false).then(() => cb('planner')); return; }
     if (e.key === LOCKED) { // another tab turned the lock on or off, or saved while locked
       if (!e.newValue) { if (lockKey || needUnlock) { lockKey = null; lockSalt = null; ssSet(SKEY, null); epoch++; load(); cb(KEY); } return; }
       if (!lockKey) { needUnlock = true; epoch++; S = blankState(); cb('lock'); return; }

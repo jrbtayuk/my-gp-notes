@@ -47,7 +47,7 @@ export function photosControl(f, rec, ch) {
   draw();
   return h('div', { class: 'field', role: 'group', 'aria-labelledby': id }, h('span', { class: 'lab', id }, t(f.label), h('span', { class: 'hint' }, t('Optional. For something you can see, such as a rash or swelling. A photo taken on the day shows more than a description.'))),
     grid, h('div', { class: 'row' }, add, full), status,
-    h('p', { class: 'note small' }, icon('lock'), h('span', {}, st.hasKey() ? t('Photos stay on this device and are never uploaded. Your passphrase lock is on, so they are stored encrypted.') : t('Photos stay on this device and are never uploaded. Anyone who can open this app on this device can see them. A passphrase lock in Settings keeps them encrypted.'))));
+    h('p', { class: 'note small' }, icon('lock'), h('span', {}, st.hasKey() ? t('Photos stay on this device and are never uploaded. Your passphrase lock is on, so they are stored encrypted.') : t('Photos stay on this device. Anyone who can open this app here can see them, unless you turn on the passphrase lock in Settings.'))));
 }
 // ---- photos on a symptom (read only) ----
 export function photoStrip(photos, title) {

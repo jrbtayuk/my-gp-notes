@@ -45,6 +45,7 @@ To go back: revert the release commit on `gh-pages`, or reset it to the tag.
 
 | Version | Date | `gh-pages` commit | Notes |
 |---|---|---|---|
+| 11.1.1 | 20 December 2026 | `d741e58` | The lock also seals My GP Notes appointment notes (`src/planner-lock.js`) and closes by itself after a chosen time; phone layout fixes from a review. Rollback point: branch `rollback-v11.1.0` |
 | 11.1.0 | 20 December 2026 | `c6dda81` | Share, report QR code, photos for symptoms and the passport, optional passphrase lock (AES-GCM, key from PBKDF2), calendar reminders, tagged PDF, four guide pages. Rollback point: branch `rollback-v11.0.1` |
 | 11.0.1 | 20 December 2026 | `1e1dd87` | Wording polish on the home screen. The staging check uses the page text now live on the main site |
 | 11.0.0 | 20 December 2026 | `e0efe76` | First release of the notebook; planner restyled and linked |

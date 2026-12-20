@@ -166,7 +166,7 @@ function bodyMap(f, r, ch) {
     if (extra.length && view) sum.textContent += '';
   }
   draw();
-  return h('fieldset', { class: 'field' }, lab(f, null, 'legend'), h('div', { class: 'body' }, fig, h('div', { class: 'stack-sm' }, h('p', { class: 'small', style: { 'font-weight': '700' } }, t('Or tick from this list')), listBox, sum)));
+  return h('fieldset', { class: 'field' }, lab(f, null, 'legend'), h('div', { class: 'body' }, fig, h('div', { class: 'stack-sm' }, h('details', { class: 'more bodylist' }, h('summary', {}, t('Or tick from a list'), icon('chevron-down')), h('div', { class: 'in-more' }, listBox)), sum)));
 }
 
 export function control(f, r, ch) { return (CTL[f.type] || CTL.text)(f, r, ch || (() => {})); }

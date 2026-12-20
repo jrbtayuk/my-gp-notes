@@ -35,10 +35,12 @@ PASS planner_whose_notes_and_region (6/6)
 PASS v111_share_and_report_qr (11/11)
 PASS v111_photos (20/20)
 PASS v111_passphrase_lock (22/22)
+PASS v1111_planner_notes_are_sealed_by_the_lock (21/21)
+PASS v1111_small_screen_fixes (12/12)
 PASS v111_lock_keeps_people_apart_in_the_planner (3/3)
 PASS v111_reminders (6/6)
 PASS v111_guides (7/7)
 PASS v111_new_screens_fit_small_phones (1/1)
 
-TOTAL 286 of 286 checks passed
+TOTAL 319 of 319 checks passed
 exit 0

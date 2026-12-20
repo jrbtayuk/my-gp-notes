@@ -536,7 +536,7 @@ T.v111_passphrase_lock = async () => {
   await page.locator('label.check input').check(); await page.getByRole('button', { name: 'Turn the lock on' }).click(); await page.waitForTimeout(2500);
   const sealed = await ls(page, 'tth_v1_locked'); let db = await idbPhotos(page);
   ok('with the lock on, the notes on the device are encrypted and the readable copy is gone', (await ls(page, 'tth_v1')) === null && !!sealed && !/Secretamol/.test(sealed) && !/profiles/.test(sealed), (sealed || '').slice(0, 80));
-  ok('photos are stored encrypted too', db.length === 1 && db[0].sealed && !db[0].plain, JSON.stringify(db)); ok('only region and ids are left readable for the planner', /^\{"region":"uk","active":"me","ids":\["me"\]\}$/.test(await ls(page, 'tth_pub')), await ls(page, 'tth_pub'));
+  ok('photos are stored encrypted too', db.length === 1 && db[0].sealed && !db[0].plain, JSON.stringify(db)); ok('only region, ids and the automatic-lock time are left readable for the planner', /^\{"region":"uk","active":"me","ids":\["me"\],"auto":15\}$/.test(await ls(page, 'tth_pub')), await ls(page, 'tth_pub'));
   await go(page, 'medicines'); ok('the notebook still works in this tab', /Secretamol/.test(await page.textContent('#app'))); await go(page, 'medicines/new'); await page.getByLabel('What is the medicine called?').fill('Addedwhilelocked'); await page.getByRole('button', { name: 'Save' }).click(); await page.waitForTimeout(600);
   await page.reload(); await page.waitForTimeout(900); ok('reloading the same tab does not ask again', /Addedwhilelocked/.test(await page.textContent('#app')) && await page.locator('.lockscreen').count() === 0);
   const B = await ctx.newPage(); B._errs = []; B.on('pageerror', (e) => B._errs.push(String(e).slice(0, 200))); await B.goto(BASE + '#/medicines'); await B.waitForTimeout(700);
@@ -559,6 +559,84 @@ T.v111_passphrase_lock = async () => {
   await C2.getByRole('button', { name: 'Delete everything on this device' }).click(); await C2.getByRole('button', { name: 'Delete everything', exact: true }).click(); await C2.waitForTimeout(900);
   ok('delete everything from the lock screen clears the locked notes and photos', (await ls(C2, 'tth_v1_locked')) === null && (await idbPhotos(C2)).length === 0 && await C2.locator('.lockscreen').count() === 0);
   ok('no errors', page._errs.length === 0 && B._errs.length === 0, page._errs.concat(B._errs).join(' | ')); await ctx.close();
+};
+
+T.v1111_planner_notes_are_sealed_by_the_lock = async () => {
+  const { ctx: c0, page: p0 } = await ctxPage(); await p0.goto(BASE + 'gp-notes/'); await p0.waitForTimeout(400); const blank = await p0.evaluate(() => JSON.stringify(window.__gp.S())); await c0.close();
+  const S = JSON.parse(blank); S.who = 'Myself'; S.questions = ['Do I need any tests?'];
+  const { ctx, page } = await ctxPage();
+  await page.addInitScript((d) => { if (!localStorage.getItem('__s')) { localStorage.setItem('ttgp_draft', d); localStorage.setItem('__s', '1'); } }, JSON.stringify({ t: Date.now() - 864e5, S }));
+  const lockOn = async (pg) => { await go(pg, 'settings/lock'); await pg.getByLabel('Choose a passphrase').fill('correct horse battery'); await pg.getByLabel('Type it again').fill('correct horse battery'); await pg.locator('label.check input').check(); await pg.getByRole('button', { name: 'Turn the lock on' }).click(); await pg.waitForTimeout(2500); };
+  const all = (pg) => pg.evaluate(() => JSON.stringify(Object.keys(localStorage).sort().map((k) => [k, localStorage.getItem(k)])));
+  await page.goto(BASE + '#/medicines/new'); await page.waitForTimeout(500); await page.getByLabel('What is the medicine called?').fill('Testamol'); await page.getByRole('button', { name: 'Save' }).click(); await page.waitForTimeout(400); await lockOn(page);
+  let dump = await all(page);
+  ok('turning the lock on seals the appointment notes and removes the readable copy', !/"ttgp_draft"/.test(dump) && /"ttgp_locked"/.test(dump) && !/Do I need any tests/.test(dump), dump.slice(0, 200));
+  await go(page, 'home'); ok('the notebook still knows there are notes in progress', /Carry on with my notes/.test(await page.textContent('#app')), (await page.textContent('#app')).slice(0, 200) + ' | ' + await page.evaluate(() => Object.keys(sessionStorage).join(',')));
+  await page.goto(BASE + 'gp-notes/'); await page.waitForTimeout(800);
+  ok('the planner in the unlocked tab reads them', await page.evaluate(() => window.__gp.S().questions[0] === 'Do I need any tests?'));
+  await page.evaluate(() => { window.__gp.S().questions.push('Is it safe to drive?'); window.__gp.save(); }); await page.waitForTimeout(1500);
+  dump = await all(page);
+  ok('a change in the planner is sealed, never written readable', !/Is it safe to drive|Do I need any tests/.test(dump) && !/"ttgp_draft"/.test(dump) && await page.evaluate(() => !sessionStorage.getItem('ttgpm_dirty')), dump.slice(0, 160));
+  await page.reload(); await page.waitForTimeout(800); ok('and is still there after a reload', await page.evaluate(() => window.__gp.S().questions.length === 2 && window.__gp.S().questions[1] === 'Is it safe to drive?'));
+  // a tab without the key
+  const B = await ctx.newPage(); B._errs = []; B.on('pageerror', (e) => B._errs.push(String(e)));
+  await B.goto(BASE + 'gp-notes/'); await B.waitForTimeout(1200);
+  ok('a new tab is sent to the lock screen instead of the planner', await B.locator('.lockscreen').count() === 1 && !/gp-notes/.test(B.url()), B.url());
+  await B.getByLabel('Your passphrase').fill('correct horse battery'); await B.getByRole('button', { name: 'Open my notes' }).click(); await B.waitForTimeout(3000);
+  ok('after the passphrase it goes back to the planner with the notes', /gp-notes\/?$/.test(B.url().split('#')[0]) && await B.evaluate(() => window.__gp && window.__gp.S().questions.length === 2), B.url());
+  // backup carries the planner notes; restore seals them again
+  await page.goto(BASE + '#/settings/privacy'); await page.waitForTimeout(800); const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save a backup file' }).click()]); const file = await dl.path(); const bk = JSON.parse(fs.readFileSync(file, 'utf8'));
+  ok('a backup made while unlocked carries the appointment notes', bk.ls && /Is it safe to drive/.test(bk.ls.ttgp_draft || '') && !bk.ls.ttgp_locked, Object.keys(bk.ls || {}).join(','));
+  await page.goto(BASE + 'gp-notes/'); await page.waitForTimeout(700); await page.evaluate(() => { window.__gp.S().questions.push('A third one'); window.__gp.save(); }); await page.waitForTimeout(1200);
+  await page.goto(BASE + '#/settings/privacy'); await page.waitForTimeout(700); await page.setInputFiles('input[type=file]', file); await page.getByRole('button', { name: 'Restore', exact: true }).click(); await page.waitForTimeout(400);
+  const dlg = page.locator('dialog[open]'); if (await dlg.count()) { await dlg.getByRole('button', { name: /Replace|Restore/ }).last().click(); } await page.waitForTimeout(2500);
+  dump = await all(page);
+  ok('restoring with the lock on seals the restored appointment notes again', !/"ttgp_draft"/.test(dump) && /"ttgp_locked"/.test(dump) && !/Is it safe to drive/.test(dump), dump.slice(0, 200));
+  await page.goto(BASE + 'gp-notes/'); await page.waitForTimeout(800); ok('and the planner shows what was in the backup', await page.evaluate(() => window.__gp.S().questions.length === 2), String(await page.evaluate(() => window.__gp.S().questions.length)));
+  // lock now clears the tab copy
+  await page.goto(BASE + '#/settings/lock'); await page.waitForTimeout(800); await page.getByRole('button', { name: 'Lock now' }).click(); await page.waitForTimeout(600);
+  ok('“Lock now” clears this tab’s copy of the appointment notes', await page.evaluate(() => Object.keys(sessionStorage).filter((k) => k.indexOf('ttgpm') === 0 || k === 'tth_k').length === 0));
+  await page.getByLabel('Your passphrase').fill('correct horse battery'); await page.getByRole('button', { name: 'Open my notes' }).click(); await page.waitForTimeout(2500);
+  // automatic lock
+  await go(page, 'settings/lock'); ok('the lock closes by itself after 15 minutes unless changed', await page.getByLabel('Lock by itself after').inputValue() === '15');
+  await page.getByLabel('Lock by itself after').selectOption('5'); await page.waitForTimeout(600);
+  ok('the chosen time is passed to the planner without anything private', /"auto":5/.test(await ls(page, 'tth_pub')));
+  await page.evaluate(() => sessionStorage.setItem('tth_act', String(Date.now() - 6 * 60000))); await page.goto(BASE + 'gp-notes/'); await page.waitForTimeout(1500);
+  ok('a planner tab left longer than that asks for the passphrase again', await page.locator('.lockscreen').count() === 1 && await page.evaluate(() => !sessionStorage.getItem('tth_k')), page.url());
+  await page.getByLabel('Your passphrase').fill('correct horse battery'); await page.getByRole('button', { name: 'Open my notes' }).click(); await page.waitForTimeout(3000);
+  ok('and nothing was lost by the automatic lock', await page.evaluate(() => window.__gp && window.__gp.S().questions.length === 2), page.url());
+  await page.goto(BASE + '#/home'); await page.waitForTimeout(900); await page.evaluate(() => sessionStorage.setItem('tth_act', String(Date.now() - 6 * 60000))); await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await page.waitForTimeout(900);
+  ok('the notebook locks by itself when it has been left', await page.locator('.lockscreen').count() === 1);
+  await page.getByLabel('Your passphrase').fill('correct horse battery'); await page.getByRole('button', { name: 'Open my notes' }).click(); await page.waitForTimeout(2500);
+  // turning the lock off puts the readable notes back
+  await go(page, 'settings/lock'); await page.getByLabel(/current passphrase/i).first().fill('correct horse battery'); await page.getByRole('button', { name: 'Turn the lock off' }).click(); await page.waitForTimeout(2500);
+  dump = await all(page);
+  ok('turning the lock off writes the appointment notes back and removes the sealed copy', /"ttgp_draft"/.test(dump) && /Is it safe to drive/.test(dump) && !/"ttgp_locked"/.test(dump) && !/"tth_v1_locked"/.test(dump), dump.slice(0, 200));
+  await page.goto(BASE + 'gp-notes/'); await page.waitForTimeout(800); ok('and the planner reads them as before', await page.evaluate(() => window.__gp.S().questions.length === 2));
+  // delete everything from the planner with the lock on
+  await page.goto(BASE + '#/home'); await page.waitForTimeout(400); await lockOn(page); await page.goto(BASE + 'gp-notes/'); await page.waitForTimeout(800);
+  await page.locator('#btnClear').click(); await page.waitForTimeout(400); await page.locator('dialog .btn.warn').click(); await page.waitForTimeout(800);
+  dump = await all(page);
+  ok('“Delete everything” in the planner removes the sealed notes', !/ttgp_locked|tth_v1_locked/.test(dump), dump.slice(0, 240));
+  ok('and leaves no key or copy in the tab', await page.evaluate(() => Object.keys(sessionStorage).filter((k) => k.indexOf('ttgpm') === 0 || k === 'tth_k').length === 0));
+  ok('no errors', page._errs.length === 0 && B._errs.length === 0, page._errs.concat(B._errs).join(' | ')); await ctx.close();
+};
+
+T.v1111_small_screen_fixes = async () => {
+  const { ctx, page } = await ctxPage({ viewport: { width: 375, height: 760 } }); await page.goto(BASE + '#/demo'); await page.waitForTimeout(900);
+  const box = await page.locator('.item.task .tickbox').first().boundingBox(); ok('the tick area on a thing to do is at least 44 by 44', box && box.width >= 44 && box.height >= 44, JSON.stringify(box));
+  ok('the appointment card says what its second button does', await page.locator('.next a', { hasText: 'View details' }).count() === 1);
+  const b = await page.locator('.next .acts .btn').evaluateAll((a) => a.map((e) => Math.round(e.getBoundingClientRect().top))); ok('its two buttons sit side by side on a phone', b.length === 2 && b[0] === b[1], b.join(','));
+  const pw = await page.locator('.next > .cal + div > p').last().evaluate((e) => e.getBoundingClientRect().width); ok('and the details use the full width of the card', pw > 280, String(pw));
+  await go(page, 'symptoms'); const sg = await page.locator('.seg .chip').evaluateAll((a) => a.map((e) => Math.round(e.getBoundingClientRect().top))); ok('the symptom filter fits on one row', sg.length === 2 && sg[0] === sg[1], sg.join(','));
+  ok('nothing scrolls sideways', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.getByRole('button', { name: 'Leave example' }).click().catch(() => {}); await page.waitForTimeout(500);
+  await go(page, 'symptoms/new'); const hgt = await page.evaluate(() => document.documentElement.scrollHeight); ok('the symptom form is about four screens long before “Add more detail” (it was nearly seven)', hgt < 3200, String(hgt));
+  ok('the folded questions are still there', await page.locator('details.more:not(.bodylist)').first().evaluate((d) => /What does it feel like/.test(d.textContent)));
+  await go(page, 'passport'); ok('the passport folds its optional parts', await page.locator('details.fold').count() === 2 && await page.locator('details.fold[open]').count() === 0);
+  await page.locator('details.fold summary').first().click(); await page.waitForTimeout(200); ok('and they open', await page.locator('details.fold[open]').count() === 1);
+  await page.evaluate(() => { location.hash = '#/no-such-page'; }); await page.waitForTimeout(500); ok('a wrong address says so and shows Home', /not found/.test(await page.textContent('#toasts')) && /#\/home$/.test(page.url()), page.url());
+  ok('no errors', page._errs.length === 0, page._errs.join(' | ')); await ctx.close();
 };
 
 T.v111_lock_keeps_people_apart_in_the_planner = async () => {
