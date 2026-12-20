@@ -93,7 +93,7 @@ function track() {
   const ul = h('ul', { class: 'list' });
   show.forEach((k) => {
     const T = TRACKERS[k], a = byKind(k), last = a[a.length - 1];
-    ul.append(h('li', { class: 'hue-track' }, h('div', { class: 'item' }, h('span', { class: 'tile-ic' }, icon(T.icon)),
+    ul.append(h('li', { class: 'hue-track' }, h('div', { class: 'item wrap' }, h('span', { class: 'tile-ic' }, icon(T.icon)),
       h('a', { class: 'tx', href: '#/track/' + k, style: { color: 'inherit', 'text-decoration': 'none' } }, h('span', { class: 'tt' }, t(T.label)), h('span', { class: 'mt' }, last ? t('Latest: {x}', { x: readingText(last) }) + ', ' + fmtDate(last.date) + (a.length > 1 ? ' (' + t('{n} entries', { n: a.length }) + ')' : '') : t('No readings yet'))),
       spark(a), T.legacy ? null : linkBtn('track/add/' + k, t('Add'), 'sm', 'plus'))));
   });

@@ -93,7 +93,7 @@ header.top .btn.sec,header.top .btn.sec:hover,#btnExit{background:transparent;co
 header.top .btn.sec:hover,#btnExit:hover{background:#1F4A5B}
 header.top :focus-visible{outline-color:#fff;box-shadow:0 0 0 2px #0E2B38,0 0 0 8px var(--focus2)}
 .tools .btn.sm,#btnExit{min-height:2.5rem;font-size:.88rem;padding:.2rem .85rem}
-@media (max-width:700px){.tools .btn.sm{padding:.2rem .5rem;font-size:.84rem}.tools{gap:.4rem;flex-wrap:nowrap}#btnHub{display:none}
+@media (max-width:700px){.tools .btn.sm{padding:.2rem .5rem;font-size:.84rem}.tools{gap:.4rem;flex-wrap:wrap}#btnHub{display:none}
  .row>.btn.sec{flex:1 1 min(8.4rem,100%)}}
 @media (max-width:400px){.tools .btn.sm{font-size:.8rem;padding:.2rem .35rem}.urgent{font-size:.88rem}.urgent .btn.sec{font-size:.88rem}}
 .who11{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;background:#F5ECD7;color:#0E2B38;border-bottom:1px solid #C9C5B8;padding:.45rem 1rem;font-weight:600;font-size:.94rem}
@@ -123,10 +123,12 @@ html[data-theme=contrast] .steps .num{background:#000;color:#fff}
 /* sticky bars */
 .tbar{background:#0E2B38;border-top:0;border-radius:18px 18px 0 0;box-shadow:0 -10px 26px -16px rgba(6,24,32,.6);padding:.7rem .9rem}
 html[data-theme=contrast] .tbar{background:#000;border:2px solid #FFE600}
-.tbar{flex-wrap:nowrap;gap:.5rem}
-.tbar .cnt{flex:1 1 auto;min-width:0;line-height:1.25;font-size:.94rem}
-.tbar .btn{flex:0 0 auto;min-height:2.75rem;padding:.3rem .9rem}
-@media (max-width:30rem){.tbar .btn{flex:0 0 auto}}
+/* the count keeps a readable width; when the buttons leave it too little room it takes a row of its own above them */
+.tbar{flex-wrap:wrap;gap:.45rem .5rem}
+.tbar .cnt{flex:1 1 9rem;min-width:9rem;line-height:1.25;font-size:.94rem}
+.tbar .btn{flex:1 0 auto;min-height:2.75rem;padding:.3rem .9rem}
+@media (min-width:30rem){.tbar .btn{flex:0 0 auto}}
+@media (max-width:29.99rem){.tbar .cnt{flex-basis:100%}.tbar .btn{flex:1 1 auto;padding-inline:.6rem;font-size:.95rem}}
 .tbar .btn.go{background:#fff;border-color:#fff;color:#0E2B38}
 .tbar .btn.go:hover{background:#DCEEEB;border-color:#DCEEEB}
 .tbar .btn.sec,.tbar .btn.sec:hover{background:transparent;color:#fff;border-color:#7FA3AD}
@@ -151,3 +153,11 @@ html[data-theme] .hide-screen h1{color:#fff}
 .qr{border:1px solid var(--hair);border-radius:var(--r)}
 footer .muted{font-size:.9rem}
 @media (prefers-reduced-motion:reduce){.btn,.opt,.tile{transition:none}}
+
+/* largest text on a narrow phone: give the words the room */
+@media (max-width:24rem){
+ html[data-size="2"] .tbody,html[data-size="3"] .tbody{padding-inline:.35rem}
+ html[data-size="2"] .opt,html[data-size="3"] .opt{padding-inline:.45rem;gap:.45rem}
+ html[data-size="2"] details.sub,html[data-size="3"] details.sub{margin-inline:0}
+ html[data-size="2"] .tbar .btn,html[data-size="3"] .tbar .btn{min-height:2.4rem;padding-block:.15rem}
+}

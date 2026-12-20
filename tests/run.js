@@ -622,6 +622,17 @@ T.v1111_planner_notes_are_sealed_by_the_lock = async () => {
   ok('no errors', page._errs.length === 0 && B._errs.length === 0, page._errs.concat(B._errs).join(' | ')); await ctx.close();
 };
 
+T.v1112_planner_bottom_bar_on_narrow_phones = async () => {
+  for (const [w, size] of [[360, 0], [328, 0], [300, 0], [360, 2], [412, 0]]) {
+    const { ctx, page } = await ctxPage({ viewport: { width: w, height: 780 }, colorScheme: 'dark', isMobile: true, hasTouch: true });
+    if (size) await page.addInitScript((n) => { try { const p = JSON.parse(localStorage.getItem('ttgp_prefs') || '{}'); p.size = n; localStorage.setItem('ttgp_prefs', JSON.stringify(p)); } catch (e) {} }, size);
+    await page.goto(BASE + 'gp-notes/#prepare'); await page.waitForTimeout(800);
+    const m = await page.evaluate(() => { const b = document.querySelector('#tbar'), c = b.querySelector('.cnt'); const r = c.getBoundingClientRect(), br = b.getBoundingClientRect(); return { cw: Math.round(r.width), ch: Math.round(r.height), bh: Math.round(br.height), lines: Math.round(r.height / parseFloat(getComputedStyle(c).lineHeight)), ov: document.documentElement.scrollWidth - innerWidth, btns: Array.from(b.querySelectorAll('.btn')).map((x) => Math.round(x.getBoundingClientRect().height)).join('/') }; });
+    ok('bottom bar at ' + w + ' px' + (size ? ', larger text' : '') + ': the count reads on one or two lines and the bar stays short', m.cw >= 120 && m.lines <= 2 && m.bh <= (size ? 260 : w < 320 ? 170 : 125) && m.ov <= 0, JSON.stringify(m));
+    await ctx.close();
+  }
+};
+
 T.v1111_small_screen_fixes = async () => {
   const { ctx, page } = await ctxPage({ viewport: { width: 375, height: 760 } }); await page.goto(BASE + '#/demo'); await page.waitForTimeout(900);
   const box = await page.locator('.item.task .tickbox').first().boundingBox(); ok('the tick area on a thing to do is at least 44 by 44', box && box.width >= 44 && box.height >= 44, JSON.stringify(box));

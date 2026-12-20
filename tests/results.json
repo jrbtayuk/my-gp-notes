@@ -1,8 +1,8 @@
 {
- "when": "2026-12-20T20:20:24.642Z",
+ "when": "2026-12-20T21:50:00.121Z",
  "base": "http://localhost:8766/",
- "pass": 319,
- "total": 319,
+ "pass": 324,
+ "total": 324,
  "results": [
   {
    "name": "welcome shown on first visit",
@@ -1451,6 +1451,31 @@
   },
   {
    "name": "no errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "bottom bar at 360 px: the count reads on one or two lines and the bar stays short",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "bottom bar at 328 px: the count reads on one or two lines and the bar stays short",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "bottom bar at 300 px: the count reads on one or two lines and the bar stays short",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "bottom bar at 360 px, larger text: the count reads on one or two lines and the bar stays short",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "bottom bar at 412 px: the count reads on one or two lines and the bar stays short",
    "pass": true,
    "detail": ""
   },
