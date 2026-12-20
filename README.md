@@ -40,3 +40,13 @@ npm test             # in another terminal. Needs Chrome; set CHROME_PATH if it 
 5. For later releases, leave the previous release's `assets/app.*.js` and `assets/tth.*.css` in place for one release.
 
 To go back: revert the release commit on `gh-pages`, or reset it to the tag.
+
+## Releases
+
+| Version | Date | `gh-pages` commit | Notes |
+|---|---|---|---|
+| 11.0.1 | 20 December 2026 | `1e1dd87` | Wording polish on the home screen. The staging check uses the page text now live on the main site |
+| 11.0.0 | 20 December 2026 | `e0efe76` | First release of the notebook; planner restyled and linked |
+| 10.3.0 | 19 December 2026 | `7c9b641` | Planner only. Kept on branch `rollback-v10.3.0` |
+
+`extracted/www-codeblock-live.html` is a copy of the code block on https://www.taylortailored.co.uk/gp-notes that frames the planner. The staging check loads the planner inside it.

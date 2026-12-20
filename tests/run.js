@@ -21,7 +21,7 @@ const T = {};
 T.hub_boot_welcome = async () => {
   const { ctx, page } = await ctxPage(); await page.goto(BASE); await page.waitForTimeout(500);
   ok('welcome shown on first visit', await page.getByRole('heading', { level: 1, name: /Walk in prepared/ }).count() === 1);
-  ok('version meta is 11', (await page.getAttribute('meta[name=tth-version]', 'content')).startsWith('11.0.0'));
+  ok('version meta is 11', (await page.getAttribute('meta[name=tth-version]', 'content')).startsWith('11.0.'));
   await page.getByRole('button', { name: /Look around first/ }).click(); await page.waitForTimeout(300);
   ok('home after onboarding', /Good (morning|afternoon|evening)/.test(await page.textContent('h1')));
   ok('nothing stored but settings', JSON.parse(await ls(page, 'tth_v1')).settings.onboarded === 1);
@@ -192,7 +192,7 @@ T.hub_print_layout = async () => {
 // ---------- planner ----------
 T.planner_flow = async () => {
   const { ctx, page } = await ctxPage(); await page.goto(BASE + 'gp-notes/'); await page.waitForTimeout(600);
-  ok('planner version meta is 11', (await page.getAttribute('meta[name=ttgp-version]', 'content')).startsWith('11.0.0'));
+  ok('planner version meta is 11', (await page.getAttribute('meta[name=ttgp-version]', 'content')).startsWith('11.0.'));
   ok('fonts come from this site', await page.evaluate(() => document.fonts.ready.then(() => document.fonts.check('16px "Atkinson Hyperlegible"') && document.fonts.check('600 16px "Source Serif 4"'))));
   await page.getByRole('button', { name: 'Prepare for my GP appointment' }).first().click(); await page.waitForTimeout(300); ok('opens the tick screen', /Tick what applies/.test(await page.textContent('h1')));
   await page.evaluate(() => { const d = document.querySelectorAll('details.tsec')[1]; d.open = true; const c = d.querySelectorAll('input[type=checkbox]'); c[0].click(); c[1].click(); }); await page.waitForTimeout(300);

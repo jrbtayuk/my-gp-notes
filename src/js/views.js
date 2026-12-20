@@ -9,6 +9,7 @@ import { miniSheet } from './reports.js';
 import { icsFor } from './extra.js';
 
 const PLANNER = 'gp-notes/';
+const lcFirst = (x) => (x ? x.charAt(0).toLowerCase() + x.slice(1) : x); // "Next appointment, in 5 days"
 const easy = () => !!st.state().settings.easy;
 export const upcoming = () => st.coll('appts').filter((a) => a.date && daysUntil(a.date) != null && daysUntil(a.date) >= 0).sort(C.appts.sort);
 export const pastAppts = () => st.coll('appts').filter((a) => !a.date || daysUntil(a.date) == null || daysUntil(a.date) < 0).sort((a, b) => C.appts.sort(b, a));
@@ -71,7 +72,7 @@ function home() {
     const p = dateParts(up.date);
     main.append(h('section', { class: 'next', 'aria-label': t('Your next appointment') },
       h('div', { class: 'cal', 'aria-hidden': 'true' }, h('b', {}, monthShort(p.m).toUpperCase()), h('i', {}, p.d), h('u', {}, weekdayShort(up.date))),
-      h('div', {}, h('p', { class: 'small', style: { 'font-weight': '700', color: '#BFE0DB' } }, [t('Next appointment'), relDay(up.date)].filter(Boolean).join(', ')), h('h2', {}, C.appts.title(up)), h('p', {}, [fmtDate(up.date, 'long'), fmtTime(up.time), up.who, up.where].filter(Boolean).join(', '))),
+      h('div', {}, h('p', { class: 'small', style: { 'font-weight': '700', color: '#BFE0DB' } }, [t('Next appointment'), lcFirst(relDay(up.date))].filter(Boolean).join(', ')), h('h2', {}, C.appts.title(up)), h('p', {}, [fmtDate(up.date, 'long'), fmtTime(up.time), up.who, up.where].filter(Boolean).join(', '))),
       h('div', { class: 'acts' }, btn(st.plannerHasDraft() ? t('Carry on with my notes') : t('Prepare my notes'), openPlanner, '', 'clipboard-list'), linkBtn('appointments/' + up.id, t('Open'), 'sec'))));
   } else {
     main.append(h('section', { class: 'next', 'aria-label': t('Prepare for an appointment') },
@@ -84,7 +85,7 @@ function home() {
   const todo = d.tasks.filter((x) => !x.done);
   if (todo.length || refills.length) {
     const ul = h('ul', { class: 'list' });
-    refills.forEach((m) => ul.append(item({ hue: 'meds', lead: h('span', { class: 'tile-ic' }, icon('pill')), title: t('You noted you need more {x}', { x: m.name }), meta: [fmtDate(m.refill), relDay(m.refill)].filter(Boolean).join(', '), href: 'medicines/' + m.id })));
+    refills.forEach((m) => ul.append(item({ hue: 'meds', lead: h('span', { class: 'tile-ic' }, icon('pill')), title: t('You noted you need more {x}', { x: m.name }), meta: [fmtDate(m.refill), lcFirst(relDay(m.refill))].filter(Boolean).join(', '), href: 'medicines/' + m.id })));
     todo.slice(0, 3).forEach((x) => ul.append(taskRow(x, () => home())));
     main.append(h('section', {}, sectHead(t('Things to do'), todo.length > 3 ? 'actions' : null, t('See all {n}', { n: todo.length })), ul));
   }
