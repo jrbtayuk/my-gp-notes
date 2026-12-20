@@ -1,5 +1,5 @@
 // Timeline, tracking with charts, the appointment-day screen and the after-appointment record.
-import { h, clear, icon, svg, toast, download, confirmDlg, nid, say, debounce } from './dom.js';
+import { h, clear, icon, svg, toast, download, confirmDlg, nid, say, debounce, dialog } from './dom.js';
 import { t, fmtDate, fmtTime, todayISO, dateKey, dateParts, daysUntil, region } from './i18n.js';
 import * as st from './store.js';
 import { C, TRACKERS, readingText, trackerLabel, unitOf, comparable, plausible } from './schema.js';
@@ -15,6 +15,30 @@ export function icsFor(r) {
   // the title is deliberately neutral: calendar entries show on lock screens and shared calendars
   const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Taylor Tailored Health//EN', 'BEGIN:VEVENT', 'UID:' + r.id + '@health.taylortailored', 'DTSTAMP:' + stamp, tm ? 'DTSTART:' + d + 'T' + tm + '00' : 'DTSTART;VALUE=DATE:' + d, 'SUMMARY:' + clean(t(r.type || 'Appointment')), r.where ? 'LOCATION:' + clean(r.where) : '', 'END:VEVENT', 'END:VCALENDAR'].filter(Boolean);
   return download('appointment.ics', lines.join('\r\n'), 'text/calendar;charset=utf-8');
+}
+
+// ---------- reminders: calendar files the person adds to their own phone or computer calendar ----------
+// Titles are neutral unless the person asks for the name: calendar entries show on lock screens and shared calendars.
+const icsClean = (s) => String(s || '').replace(/[\\;,]/g, ' ').replace(/\s+/g, ' ').trim();
+function icsFile(name, events) {
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z'; const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Taylor Tailored Health//EN'];
+  events.forEach((e, i) => { L.push('BEGIN:VEVENT', 'UID:' + e.uid + '-' + i + '@health.taylortailored', 'DTSTAMP:' + stamp, e.time ? 'DTSTART:' + e.date + 'T' + e.time + '00' : 'DTSTART;VALUE=DATE:' + e.date); if (e.daily) L.push('RRULE:FREQ=DAILY'); L.push('SUMMARY:' + icsClean(e.title), 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsClean(e.title), e.time ? 'TRIGGER:PT0M' : 'TRIGGER:PT9H', 'END:VALARM', 'END:VEVENT'); });
+  L.push('END:VCALENDAR'); return download(name, L.join('\r\n'), 'text/calendar;charset=utf-8');
+}
+const ymd = (iso) => String(iso).replace(/-/g, '');
+export function dateReminder(uid, iso, title, file) { const p = dateParts(iso); if (!p || !p.d) return false; return icsFile(file || 'reminder.ics', [{ uid, date: ymd(iso), title }]); }
+// A daily reminder at times the person chooses. It is their own reminder: nothing here knows or checks a dose.
+export function medReminderDialog(m) {
+  const times = ['08:00']; const box = h('div', { class: 'stack' }), named = h('input', { type: 'checkbox', role: 'switch' }), err = h('p', { class: 'err', role: 'alert', hidden: true }, icon('triangle-alert'), h('span', {}));
+  const draw = () => { clear(box); times.forEach((tm, i) => { const id = 'rt' + i; const inp = h('input', { class: 'in short', type: 'time', id, value: tm, onchange: () => { times[i] = inp.value; } }); box.append(h('div', { class: 'row' }, h('div', { class: 'field' }, h('label', { for: id }, t('Reminder {n}', { n: i + 1 })), inp), times.length > 1 ? h('button', { class: 'btn sm sec', type: 'button', onclick: () => { times.splice(i, 1); draw(); } }, icon('trash-2'), t('Remove')) : null)); });
+    if (times.length < 6) box.append(h('div', {}, h('button', { class: 'btn sm sec', type: 'button', onclick: () => { times.push('20:00'); draw(); } }, icon('plus'), t('Add another time')))); };
+  draw();
+  dialog(t('Daily reminder'), [h('p', {}, t('Choose the times you want to be reminded. This makes a calendar file: open it to add the reminders to your own calendar, where you can change or delete them.')), box,
+    h('label', { class: 'switch' }, named, h('span', {}, t('Show the medicine’s name in the reminder'), h('span', { class: 'hint' }, t('Off, the reminder just says “Medicine reminder”. Calendar entries can show on a locked screen.')))), err,
+    h('p', { class: 'small muted' }, t('This is your own reminder at times you pick. It does not know your dose or when a medicine should be taken. Follow the label, or ask a pharmacist.'))],
+  { actions: [{ label: t('Save the calendar file'), run: () => { const ok = times.filter((x) => /^\d\d:\d\d$/.test(x)); if (!ok.length) { err.hidden = false; err.lastChild.textContent = t('Please choose at least one time.'); return false; }
+    const title = named.checked && m.name ? t('Medicine reminder: {x}', { x: m.name }) : t('Medicine reminder');
+    toast(icsFile('medicine-reminder.ics', ok.map((x) => ({ uid: m.id + x.replace(':', ''), date: ymd(todayISO()), time: x.replace(':', ''), daily: 1, title }))) ? t('Calendar file saved. Open it to add the reminders.') : t('Saving the calendar file did not work.')); return true; } }] });
 }
 
 // ---------- timeline ----------

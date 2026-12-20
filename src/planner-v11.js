@@ -11,7 +11,7 @@ listView=function(){mode="home";goHub("#/home")};
 /* "Delete everything" means everything this site keeps on the device, for every person */
 var _clr11=clearDlg;clearDlg=function(){_clr11();setTimeout(function(){var d=$("dialog"),b=d&&$(".btn.warn",d);if(!b||b.__v11)return;b.__v11=1;
  var p=$("p",d);if(p)p.textContent="This removes everything you have entered on this device: your appointment notes, the past notes you kept, and your whole Taylor Tailored Health notebook, for every person. It cannot be recovered. Undo, straight afterwards, brings back only the appointment notes on this page.";
- var o=b.onclick;b.onclick=function(e){try{var ks=[],i,k;for(i=0;i<localStorage.length;i++){k=localStorage.key(i);if(k&&(k.indexOf("tth_")===0||(k.indexOf("ttgp_")===0&&k!=="ttgp_prefs"&&k!=="ttgp_save")))ks.push(k)}ks.forEach(function(x){localStorage.removeItem(x)});lastSaved="";try{sessionStorage.removeItem("tth_active")}catch(y){}}catch(x){}return o.call(this,e)}},0)};
+ var o=b.onclick;b.onclick=function(e){try{var ks=[],i,k;for(i=0;i<localStorage.length;i++){k=localStorage.key(i);if(k&&(k.indexOf("tth_")===0||(k.indexOf("ttgp_")===0&&k!=="ttgp_prefs"&&k!=="ttgp_save")))ks.push(k)}ks.forEach(function(x){localStorage.removeItem(x)});lastSaved="";try{sessionStorage.removeItem("tth_active");sessionStorage.removeItem("tth_k")}catch(y){}try{indexedDB.deleteDatabase("tth-photos")}catch(y){}}catch(x){}return o.call(this,e)}},0)};
 $("#btnClear").onclick=clearDlg;
 /* a link back to the notebook, and a clear label when these notes are for someone else */
 (function(){var tools=$(".tools");if(tools){var b=h("button",{class:"btn sec sm",id:"btnHub",type:"button",onclick:function(){goHub("#/home")}},"My health notebook");tools.insertBefore(b,tools.firstChild)}
@@ -20,7 +20,7 @@ $("#btnClear").onclick=clearDlg;
 /* If the person was changed in the notebook while this page sat in the browser's back and forward cache, or the person
    these notes are for was removed in another tab, start again so the page and its label match what will be saved. */
 window.addEventListener("pageshow",function(e){if(e.persisted&&_who11().s!==PSFX)location.reload()});
-window.addEventListener("storage",function(e){if(e.key!=="tth_v1"||!PSFX)return;var ok=false;try{var s=JSON.parse(e.newValue||"null"),id=PSFX.slice(2);if(s&&s.profiles)for(var i=0;i<s.profiles.length;i++)if(s.profiles[i]&&s.profiles[i].id===id)ok=true}catch(x){}if(!ok)location.reload()});
+window.addEventListener("storage",function(e){if((e.key!=="tth_v1"&&e.key!=="tth_pub")||!PSFX)return;var a=null;try{a=sessionStorage.getItem("tth_active")}catch(x){}if(a&&_who11().s!==PSFX)location.reload()});
 /* opened from the notebook's "Prepare my notes" button: go straight to the planner */
 function prep11(){if(location.hash!=="#prepare")return;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}mode="tick";route()}
 window.addEventListener("hashchange",prep11);prep11();

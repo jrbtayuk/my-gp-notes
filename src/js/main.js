@@ -3,6 +3,7 @@ import { $, toast } from './dom.js';
 import { t } from './i18n.js';
 import * as st from './store.js';
 import { render, refreshChrome, urgentDialog, isBusy } from './ui.js';
+import * as ph from './photos.js';
 import { registerViews } from './views.js';
 import { registerReports } from './reports.js';
 import { registerExtra } from './extra.js';
@@ -12,12 +13,13 @@ try { st.load(); } catch (e) { /* load() is written never to throw; if it ever d
 registerExtra(); registerExtra2(); registerReports(); registerViews();
 $('#strip').addEventListener('click', urgentDialog);
 window.addEventListener('hashchange', render);
-st.onChange((what) => { if (what === 'profile' || what === 'demo' || what === 'import' || what === 'wipe' || what === 'settings') refreshChrome(); });
+st.onChange((what) => { if (what === 'profile' || what === 'demo' || what === 'import' || what === 'wipe' || what === 'settings' || what === 'lock' || what === 'savefail') refreshChrome(); if (what === 'wipe') ph.wipe(); if (what === 'lock') render(); });
 // Another tab changed the notebook. Redraw, unless something is being typed here: then say so and catch up on the next screen.
-st.watchOtherTabs(() => { refreshChrome(); if (isBusy()) { toast(t('These notes were changed in another tab. This screen will catch up when you leave it.')); return; } render(); });
+st.watchOtherTabs((k) => { refreshChrome(); if (k === 'lock') { render(); return; } if (isBusy()) { toast(t('These notes were changed in another tab. This screen will catch up when you leave it.')); return; } render(); });
 if (window.matchMedia) ['(prefers-color-scheme: dark)', '(prefers-contrast: more)'].forEach((q) => { try { matchMedia(q).addEventListener('change', () => st.applyPrefs()); } catch (e) { /* older browsers */ } });
 document.documentElement.classList.add('js');
-render();
+// A locked notebook: a tab that already opened it carries on, otherwise the lock screen is shown. Abandoned photos are cleared away.
+if (st.isLocked()) st.resume().then(() => { refreshChrome(); render(); ph.sweep(); }); else { render(); ph.sweep(); }
 
 // Offline support: the page, styles and fonts are kept by the browser so the app opens without a connection.
 // The worker only ever fetches this site's own files. It never sees or sends your notes.

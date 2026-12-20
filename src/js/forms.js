@@ -3,6 +3,7 @@
 import { h, add, clear, icon, svg, nid, say } from './dom.js';
 import { t, dateParts, monthShort, todayISO } from './i18n.js';
 import { SYMPTOMS } from './_symptoms.gen.js';
+import { photosControl } from './photoui.js';
 
 const optPair = (o) => (Array.isArray(o) ? o : [o, o]);
 const lab = (f, id, tag) => h(tag || 'label', Object.assign({ class: tag === 'legend' ? 'lab' : '' }, id && !tag ? { for: id } : {}), t(f.label), f.hint ? h('span', { class: 'hint' }, t(f.hint)) : null);
@@ -15,6 +16,7 @@ function chip(type, name, value, label, checked, onchange) {
 }
 
 const CTL = {
+  photos: photosControl,
   text(f, r, ch) {
     const id = nid('f'); let dl = null;
     const inp = h('input', { class: 'in', type: 'text', id, autocomplete: 'off', value: r[f.k] || '', oninput: () => { r[f.k] = inp.value.trim(); ch(); } });

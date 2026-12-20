@@ -45,6 +45,7 @@ To go back: revert the release commit on `gh-pages`, or reset it to the tag.
 
 | Version | Date | `gh-pages` commit | Notes |
 |---|---|---|---|
+| 11.1.0 | 20 December 2026 | `c6dda81` | Share, report QR code, photos for symptoms and the passport, optional passphrase lock (AES-GCM, key from PBKDF2), calendar reminders, tagged PDF, four guide pages. Rollback point: branch `rollback-v11.0.1` |
 | 11.0.1 | 20 December 2026 | `1e1dd87` | Wording polish on the home screen. The staging check uses the page text now live on the main site |
 | 11.0.0 | 20 December 2026 | `e0efe76` | First release of the notebook; planner restyled and linked |
 | 10.3.0 | 19 December 2026 | `7c9b641` | Planner only. Kept on branch `rollback-v10.3.0` |

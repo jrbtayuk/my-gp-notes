@@ -1,5 +1,37 @@
 [
- {"slug":"privacy","title":"Privacy notice","desc":"What Taylor Tailored Health stores, where it is kept, and what we never receive. Your notes stay in your browser on your device."},
- {"slug":"accessibility","title":"Accessibility statement","desc":"How Taylor Tailored Health is built to be usable by as many people as possible, what has been tested, and what has not."},
- {"slug":"about","title":"About, sources and corrections","desc":"What Taylor Tailored Health is, who runs it, its review status, its sources and how to report a mistake."}
+ {
+  "slug": "privacy",
+  "title": "Privacy notice",
+  "desc": "What Taylor Tailored Health stores, where it is kept, and what we never receive. Your notes stay in your browser on your device."
+ },
+ {
+  "slug": "accessibility",
+  "title": "Accessibility statement",
+  "desc": "How Taylor Tailored Health is built to be usable by as many people as possible, what has been tested, and what has not."
+ },
+ {
+  "slug": "about",
+  "title": "About, sources and corrections",
+  "desc": "What Taylor Tailored Health is, who runs it, its review status, its sources and how to report a mistake."
+ },
+ {
+  "slug": "medication-list",
+  "title": "Free medication list to print or show your doctor",
+  "desc": "Keep one list of everything you take, with doses copied from the label. Print it, save a PDF or show it on your phone. Free, no account, stays on your device."
+ },
+ {
+  "slug": "symptom-diary",
+  "title": "Free symptom diary to prepare for an appointment",
+  "desc": "Write down what you have noticed while it is fresh: when it started, how bad, what helps. Add a photo if it shows. Print one clear page for your doctor. Free and private."
+ },
+ {
+  "slug": "health-passport",
+  "title": "Free health passport and emergency card",
+  "desc": "Put the things a new clinician most needs to know in one place: allergies, conditions, medicines, how to communicate with you and who to call. Print a wallet card."
+ },
+ {
+  "slug": "carers",
+  "title": "Free health notes for someone you care for",
+  "desc": "Keep separate, private notes for a parent, partner or child: medicines, symptoms, appointments and what was agreed. Prepare for their appointment and print a handover."
+ }
 ]

@@ -32,6 +32,13 @@ PASS hub_nothing_typed_reaches_the_tab_title_or_runs_as_code (6/6)
 PASS hub_welcome_region_and_shared_device (8/8)
 PASS hub_small_fixes (9/9)
 PASS planner_whose_notes_and_region (6/6)
+PASS v111_share_and_report_qr (11/11)
+PASS v111_photos (20/20)
+PASS v111_passphrase_lock (22/22)
+PASS v111_lock_keeps_people_apart_in_the_planner (3/3)
+PASS v111_reminders (6/6)
+PASS v111_guides (7/7)
+PASS v111_new_screens_fit_small_phones (1/1)
 
-TOTAL 216 of 216 checks passed
-EXIT 0
+TOTAL 286 of 286 checks passed
+exit 0

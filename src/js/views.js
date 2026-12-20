@@ -2,11 +2,12 @@
 import { h, clear, icon, emblem, toast, dialog, confirmDlg, copyText, say, $ } from './dom.js';
 import { t, fmtDate, fmtTime, relDay, daysUntil, todayISO, dateParts, monthShort, weekdayShort, dateKey, REGIONS } from './i18n.js';
 import * as st from './store.js';
+import { photoStrip } from './photoui.js';
 import { C, BY_ROUTE, SOURCE_LABEL, SOURCES, QUESTION_IDEAS } from './schema.js';
 import { formPage, formWizard, filled } from './forms.js';
 import { route, go, mount, pageHead, linkBtn, btn, emptyState, sectHead, item, setLeaveGuard, NAV, addSheet, refreshChrome, savedNote, NOT_SAVED } from './ui.js';
 import { miniSheet } from './reports.js';
-import { icsFor } from './extra.js';
+import { icsFor, medReminderDialog, dateReminder } from './extra.js';
 
 const PLANNER = 'gp-notes/';
 const lcFirst = (x) => (x ? x.charAt(0).toLowerCase() + x.slice(1) : x); // "Next appointment, in 5 days"
@@ -212,7 +213,7 @@ function ideas() {
 
 // ---------- generic detail ----------
 function fmtVal(f, v) {
-  if (!filled(v)) return '';
+  if (!filled(v) || f.type === 'photos') return '';
   if (f.type === 'date') return fmtDate(v);
   if (f.type === 'time') return fmtTime(v);
   if (f.type === 'toggle') return v ? t('Yes') : '';
@@ -230,9 +231,12 @@ function detailView(key, id) {
   const D = C[key], r = st.get(key, id); if (!r) return go(D.route);
   const node = h('div', { class: 'stack-lg' }, pageHead(D.title(r), { back: [D.route, t(D.many)], action: linkBtn(D.route + '/' + id + '/edit', t('Edit'), '', 'pencil') }));
   if (key === 'appts') node.append(apptActions(r));
+  if (key === 'meds') node.append(h('div', { class: 'row' }, btn(t('Set a daily reminder'), () => medReminderDialog(r), 'sec', 'bell-plus'), r.refill && dateParts(r.refill).d ? btn(t('Add the refill date to my calendar'), () => toast(dateReminder(r.id + 'rf', r.refill, t('Medicine refill'), 'refill-reminder.ics') ? t('Calendar file saved. Open it to add the reminder.') : t('Saving the calendar file did not work.')), 'sec', 'calendar-plus') : null));
+  if (key === 'tasks' && !r.done && r.due && dateParts(r.due).d) node.append(h('div', { class: 'row' }, btn(t('Add to my calendar'), () => toast(dateReminder(r.id, r.due, t('Health reminder'), 'reminder.ics') ? t('Calendar file saved. Open it to add the reminder.') : t('Saving the calendar file did not work.')), 'sec', 'calendar-plus')));
   const dl = detailList(D, r);
   node.append(dl.childNodes.length ? dl : h('p', { class: 'muted' }, t('No details added yet.')));
   if (key === 'appts' && r.after && Object.keys(r.after).length) node.append(afterSummary(r));
+  if (key === 'symptoms') { const strip = photoStrip(r.photos, D.title(r)); if (strip) node.append(strip); }
   if (key === 'questions' && !r.answer) node.append(h('p', { class: 'muted' }, t('After the appointment, edit this question to note what they said.')));
   node.append(h('div', { class: 'row' }, btn(t('Delete this {x}', { x: t(D.one) }), () => confirmDlg(t('Delete this {x}?', { x: t(D.one) }), t('“{x}” will be removed from this device.', { x: D.title(r) }), t('Delete'), () => { const undo = st.del(key, id); go(D.route); toast(t('Deleted.'), undo ? () => { if (undo() === false) toast(t(NOT_SAVED)); else go(D.route + '/' + id); } : null); }, true), 'danger', 'trash-2')));
   node.append(h('p', { class: 'small muted' }, t('Added {d}', { d: new Date(r.t || Date.now()).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) }), r.u && r.t && r.u - r.t > 60000 ? ', ' + t('last changed {d}', { d: new Date(r.u).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) }) : ''));

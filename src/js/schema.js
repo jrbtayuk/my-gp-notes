@@ -59,6 +59,7 @@ export const C = {
       F('tried', 'What have you tried?', 'text', { more: 1 }),
       F('worry', 'What worries you most about it?', 'area', { more: 1 }),
       F('who', 'Who noticed it?', 'one', { more: 1, opts: ['I noticed it myself', 'Someone else noticed it'] }),
+      F('photos', 'Photos', 'photos', {}),
       F('status', 'Is it still happening?', 'one', { opts: ['Still happening', 'Gone now'] }),
       F('discuss', 'I want to talk about this at my next appointment', 'toggle', { def: true }),
       NOTE],

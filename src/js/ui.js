@@ -1,5 +1,5 @@
 // Shell (navigation, emergency strip, profile switcher), router and shared page helpers.
-import { h, clear, icon, emblem, $, $$, say, toast, dialog } from './dom.js';
+import { h, clear, icon, emblem, $, $$, say, toast, dialog, confirmDlg } from './dom.js';
 import { t, region, regionId } from './i18n.js';
 import * as st from './store.js';
 
@@ -26,8 +26,23 @@ export function isBusy() {
   if (leaveGuard || (busyCheck && busyCheck())) return true;
   return !!document.querySelector('#app input[type=text], #app input[type=date], #app input[type=time], #app input[type=password], #app input[type=file], #app textarea, #app select, dialog[open]');
 }
+// ---- the lock screen: shown instead of every page while the notebook is sealed ----
+function lockView() {
+  const inp = h('input', { class: 'in', type: 'password', id: 'lk-pass', autocomplete: 'current-password', 'aria-describedby': 'lk-err' }), err = h('p', { class: 'err', id: 'lk-err', role: 'alert', hidden: true }, icon('triangle-alert'), h('span', {}));
+  const go1 = async () => { if (!inp.value) { inp.focus(); return; } open.disabled = true; open.lastChild.textContent = t('Opening…'); const ok = await st.unlock(inp.value); if (ok) return; open.disabled = false; open.lastChild.textContent = t('Open my notes'); err.hidden = false; err.lastChild.textContent = t('That passphrase did not open your notes. Check capital letters and spaces, then try again.'); inp.select(); };
+  const open = h('button', { class: 'btn', type: 'submit' }, icon('lock-open'), h('span', {}, t('Open my notes')));
+  const form = h('form', { class: 'stack', onsubmit: (e) => { e.preventDefault(); go1(); } }, h('div', { class: 'field' }, h('label', { for: 'lk-pass' }, t('Your passphrase')), inp), err, h('div', { class: 'row' }, open));
+  mount(h('div', { class: 'lockscreen stack-lg' }, h('span', { class: 'lock-ic', 'aria-hidden': 'true' }, icon('lock')), h('h1', {}, t('Your notes are locked')),
+    h('p', { class: 'lead' }, t('They are stored encrypted on this device. Type your passphrase to open them.')), form,
+    h('details', { class: 'more' }, h('summary', {}, t('I have forgotten my passphrase'), icon('chevron-down')), h('div', { class: 'in-more stack' },
+      h('p', {}, t('Nobody can recover it, including us: the passphrase never leaves this device and we do not have a copy. Without it the notes cannot be read.')),
+      h('p', {}, t('If you saved a backup file, you can delete what is here and restore the backup.')),
+      h('div', {}, h('button', { class: 'btn danger', type: 'button', onclick: () => confirmDlg(t('Delete everything?'), t('All notes and photos for all people will be removed from this device, including the locked ones. This cannot be undone.'), t('Delete everything'), () => { st.wipeAll(); toast(t('Everything has been deleted from this device.')); refreshChrome(); go('home'); render(); }, true) }, icon('trash-2'), t('Delete everything on this device')))))), t('Locked'));
+  setTimeout(() => inp.focus(), 50);
+}
 export function render() {
   const path = here();
+  if (st.isLocked()) { if (leaveGuard) leaveGuard = null; busyCheck = null; try { drawChrome('home'); lockView(); } catch (e) { cannotShow(); } return; }
   if (leaveGuard) { const g = leaveGuard; leaveGuard = null; g(path); }
   busyCheck = null;
   const seg = path.split('/');
@@ -89,7 +104,8 @@ export function item(o) { // one row in a list
 // ---------- chrome ----------
 let chromeFor = '';
 export function drawChrome(section) {
-  const key = [section, st.state().active, st.isDemo(), st.profiles().length, regionId(), st.profile().name, st.saveFailed(), st.loadFailed(), document.documentElement.dataset.easy].join('|');
+  const key = [section, st.state().active, st.isDemo(), st.profiles().length, regionId(), st.profile().name, st.saveFailed(), st.loadFailed(), st.isLocked(), st.hasKey(), document.documentElement.dataset.easy].join('|');
+  document.documentElement.dataset.locked = st.isLocked() ? '1' : '0';
   if (key === chromeFor) return; chromeFor = key;
   const prof = st.profile(), name = st.displayName(prof), r = region();
   // emergency strip

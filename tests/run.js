@@ -21,7 +21,7 @@ const T = {};
 T.hub_boot_welcome = async () => {
   const { ctx, page } = await ctxPage(); await page.goto(BASE); await page.waitForTimeout(500);
   ok('welcome shown on first visit', await page.getByRole('heading', { level: 1, name: /Walk in prepared/ }).count() === 1);
-  ok('version meta is 11', (await page.getAttribute('meta[name=tth-version]', 'content')).startsWith('11.0.'));
+  ok('version meta is 11', (await page.getAttribute('meta[name=tth-version]', 'content')).startsWith('11.'));
   await page.getByRole('button', { name: /Look around first/ }).click(); await page.waitForTimeout(300);
   ok('home after onboarding', /Good (morning|afternoon|evening)/.test(await page.textContent('h1')));
   ok('nothing stored but settings', JSON.parse(await ls(page, 'tth_v1')).settings.onboarded === 1);
@@ -192,7 +192,7 @@ T.hub_print_layout = async () => {
 // ---------- planner ----------
 T.planner_flow = async () => {
   const { ctx, page } = await ctxPage(); await page.goto(BASE + 'gp-notes/'); await page.waitForTimeout(600);
-  ok('planner version meta is 11', (await page.getAttribute('meta[name=ttgp-version]', 'content')).startsWith('11.0.'));
+  ok('planner version meta is 11', (await page.getAttribute('meta[name=ttgp-version]', 'content')).startsWith('11.'));
   ok('fonts come from this site', await page.evaluate(() => document.fonts.ready.then(() => document.fonts.check('16px "Atkinson Hyperlegible"') && document.fonts.check('600 16px "Source Serif 4"'))));
   await page.getByRole('button', { name: 'Prepare for my GP appointment' }).first().click(); await page.waitForTimeout(300); ok('opens the tick screen', /Tick what applies/.test(await page.textContent('h1')));
   await page.evaluate(() => { const d = document.querySelectorAll('details.tsec')[1]; d.open = true; const c = d.querySelectorAll('input[type=checkbox]'); c[0].click(); c[1].click(); }); await page.waitForTimeout(300);
@@ -443,11 +443,11 @@ T.hub_small_fixes = async () => {
   const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save as PDF' }).click()]); ok('the action plan saves as a PDF', fs.readFileSync(await dl.path()).slice(0, 5).toString() === '%PDF-');
   // notes that save as you type: the passport and the note on the appointment screen
   await go(page, 'passport'); await page.getByLabel('Your name').fill('Pat Sample'); await page.waitForTimeout(900);
-  ok('the passport saves as you type and says where', JSON.parse(await ls(page, 'tth_v1')).data.me.passport.name === 'Pat Sample' && /Saved on this device only/.test(await page.textContent('#app [role=status]')), await page.textContent('#app [role=status]'));
+  ok('the passport saves as you type and says where', JSON.parse(await ls(page, 'tth_v1')).data.me.passport.name === 'Pat Sample' && /Saved on this device only/.test((await page.locator('#app [role=status]').allTextContents()).join(' ~ ')), (await page.locator('#app [role=status]').allTextContents()).join(' ~ '));
   await seedAppt(page, day(2)); await page.reload(); await page.waitForTimeout(400); await go(page, 'day'); await page.locator('#daynote').fill('Ask about the dose'); await page.waitForTimeout(900);
   ok('the note on the appointment screen saves as you type', JSON.parse(await ls(page, 'tth_v1')).data.me.appts.some((a) => a.after && a.after.said === 'Ask about the dose'));
   await go(page, 'demo'); await page.waitForTimeout(700); await go(page, 'passport'); await page.getByLabel('Your name').fill('Changed in example'); await page.waitForTimeout(900);
-  ok('typing in the example says it is not saved, and is not', /Not saved: this is the example/.test(await page.textContent('#app [role=status]')) && JSON.parse(await ls(page, 'tth_v1')).data.me.passport.name === 'Pat Sample');
+  ok('typing in the example says it is not saved, and is not', /Not saved: this is the example/.test((await page.locator('#app [role=status]').allTextContents()).join(' ~ ')) && JSON.parse(await ls(page, 'tth_v1')).data.me.passport.name === 'Pat Sample');
   await go(page, 'settings/privacy'); await page.getByRole('button', { name: 'Delete everything on this device' }).click(); await page.waitForTimeout(300);
   ok('delete everything is refused while the example is open', await page.locator('dialog[open]').count() === 0 && /Leave it first/.test(await toastText(page)) && (await ls(page, 'tth_v1')) !== null);
   ok('no errors', page._errs.length === 0, page._errs.join(' | ')); await ctx.close();
@@ -465,6 +465,142 @@ T.planner_whose_notes_and_region = async () => {
   ok('when that person is deleted elsewhere, the planner reloads without them', await page.locator('.who11').count() === 0 && page._errs.length === 0, page._errs.join('|'));
   const { ctx: c2, page: solo } = await ctxPage(); await seed(solo, { tth_v1: notebook({}) }); await solo.goto(BASE + 'gp-notes/'); await solo.waitForTimeout(600); ok('with one person there is no extra banner', await solo.locator('.who11').count() === 0); await c2.close();
   await ctx.close();
+};
+
+// ---------- version 11.1: share, report QR code, photos, passphrase lock, reminders, guides, tagged PDF ----------
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAgAAAAGCAYAAAD+Bd/7AAAAGUlEQVR42mP8z8Dwn4EIwDiqkL4KGYlRCAAyVQX7M0mVVgAAAABJRU5ErkJggg==', 'base64');
+const pngFile = () => { const f = path.join(require('os').tmpdir(), 'tth-photo-' + Date.now() + '.png'); fs.writeFileSync(f, PNG); return f; };
+const idbPhotos = (page) => page.evaluate(() => new Promise((ok) => { const r = indexedDB.open('tth-photos', 1); r.onupgradeneeded = () => { r.result.createObjectStore('p', { keyPath: 'id' }); }; r.onsuccess = () => { const q = r.result.transaction('p').objectStore('p').getAll(); q.onsuccess = () => ok(q.result.map((x) => ({ id: x.id, pid: x.pid, plain: typeof x.data === 'string', jpeg: typeof x.data === 'string' && x.data.indexOf('data:image/jpeg') === 0, sealed: !!(x.data && x.data.iv) }))); }; r.onerror = () => ok(null); }));
+const axeNow = async (page) => { await page.evaluate(AXE); return page.evaluate(async () => (await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] } })).violations.map((x) => x.id + ': ' + (x.nodes[0].target || []).join(' '))); };
+const noSideScroll = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+
+T.v111_share_and_report_qr = async () => {
+  const { ctx, page } = await ctxPage(); await page.addInitScript(() => { window.__shared = []; navigator.share = (d) => { window.__shared.push({ title: d.title, text: d.text, files: (d.files || []).map((f) => f.name + ':' + f.type) }); return Promise.resolve(); }; navigator.canShare = (d) => !!(d && d.files); });
+  await seed(page, { tth_v1: notebook({ meds: [{ id: 'm1', name: 'Testamol', dose: '5 mg', status: 'I take this now', t: 1, u: 1 }], questions: [{ id: 'q1', text: 'Will it get better?', t: 1, u: 1 }] }) });
+  await page.goto(BASE + '#/reports/onepage'); await page.waitForTimeout(500); await page.getByRole('button', { name: 'Share', exact: true }).click(); await page.waitForTimeout(300);
+  const d = page.locator('dialog[open]'); ok('share dialog warns that a sent copy cannot be taken back', /cannot take it back/.test(await d.textContent()));
+  const hrefs = await d.locator('a.item').evaluateAll((a) => a.map((x) => x.getAttribute('href')));
+  ok('WhatsApp, text and email links carry the words of the report', hrefs.length === 3 && /^https:\/\/wa\.me\/\?text=/.test(hrefs[0]) && /Testamol/.test(decodeURIComponent(hrefs[0])) && /^sms:/.test(hrefs[1]) && /^mailto:\?subject=/.test(hrefs[2]), hrefs.map((x) => x.slice(0, 30)).join(' | '));
+  ok('the WhatsApp link opens separately and passes no referrer', await d.locator('a.item').first().evaluate((a) => a.target === '_blank' && /noopener/.test(a.rel) && /noreferrer/.test(a.rel)));
+  await d.getByRole('button', { name: /Share the words/ }).click(); await page.waitForTimeout(200); await d.getByRole('button', { name: /Share as a PDF file/ }).click(); await page.waitForTimeout(300);
+  const sh = await page.evaluate(() => window.__shared); ok('the phone share menu gets the words, then a PDF file', sh.length === 2 && /Testamol/.test(sh[0].text) && /onepage-.*\.pdf:application\/pdf/.test(sh[1].files[0]), JSON.stringify(sh).slice(0, 200));
+  const vv = await axeNow(page); ok('axe: share dialog', vv.length === 0, vv.join(' | ')); await page.keyboard.press('Escape');
+  await pick(page, '30 seconds'); await page.waitForTimeout(200); await page.getByRole('button', { name: 'QR code', exact: true }).click(); await page.waitForTimeout(300);
+  ok('a short report is shown as a QR code that holds words, not a link', await page.locator('dialog[open] svg[role=img]').count() === 1 && /does not link to a website/.test(await page.textContent('dialog[open]')));
+  const v2 = await axeNow(page); ok('axe: QR dialog', v2.length === 0, v2.join(' | ')); await page.keyboard.press('Escape');
+  await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('tth_v1')); for (let i = 0; i < 40; i++) s.data.me.meds.push({ id: 'x' + i, name: 'Longmedicinename number ' + i, dose: '10 mg twice a day', status: 'I take this now', t: 1, u: 1 }); localStorage.setItem('tth_v1', JSON.stringify(s)); }); await page.reload(); await page.waitForTimeout(400); await go(page, 'reports/meds');
+  await page.getByRole('button', { name: 'QR code', exact: true }).click(); await page.waitForTimeout(300); ok('a long report says it is too long for a code instead of making an unreadable one', /Too long for a QR code/.test(await page.textContent('dialog[open]')) && await page.locator('dialog[open] svg[role=img]').count() === 0); await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Share', exact: true }).click(); await page.waitForTimeout(300); ok('a long report offers copy and the share menu, not broken message links', await page.locator('dialog[open] a.item').count() === 0 && /too long for a ready-made/.test(await page.textContent('dialog[open]')));
+  // the emergency card's own code (this was silently failing before 11.1.0)
+  await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('tth_v1')); s.data.me.passport = { name: 'Zoë Müller', contacts: [{ name: 'Sam', phone: '07700 900123' }] }; s.data.me.meds = s.data.me.meds.slice(0, 2); localStorage.setItem('tth_v1', JSON.stringify(s)); }); await page.reload(); await page.waitForTimeout(400); await go(page, 'card');
+  await page.evaluate(() => { const sw = Array.from(document.querySelectorAll('label.switch')).find((l) => /Add a QR code/.test(l.textContent)); sw.querySelector('input').click(); }); await page.waitForTimeout(300); ok('the emergency card makes its QR code, accents included', await page.locator('.print-keep svg[role=img]').count() === 1 && !/too much text/.test(await page.textContent('.print-keep')));
+  ok('no errors', page._errs.length === 0, page._errs.join(' | ')); await ctx.close();
+};
+
+T.v111_photos = async () => {
+  const { ctx, page } = await ctxPage(); await page.goto(BASE + '#/symptoms/new'); await page.waitForTimeout(400);
+  await page.getByLabel('What have you noticed?').fill('rash'); await page.waitForTimeout(200); const opt = page.locator('[role=option]').first(); if (await opt.count()) await opt.click(); 
+  await page.locator('.ph-pick input[type=file]').setInputFiles(pngFile()); await page.waitForTimeout(900);
+  ok('a photo added to a symptom shows straight away', await page.locator('.ph-card img').count() === 1 && await page.locator('.ph-card img').evaluate((i) => i.src.indexOf('data:image/jpeg') === 0));
+  await page.getByLabel('Note for photo 1').fill('left arm'); const v0 = await axeNow(page); ok('axe: symptom form with a photo', v0.length === 0, v0.join(' | '));
+  await page.getByRole('button', { name: 'Save' }).click(); await page.waitForTimeout(500);
+  let s = JSON.parse(await ls(page, 'tth_v1')); const sym = s.data.me.symptoms[0]; let db = await idbPhotos(page);
+  ok('the photo is saved with the symptom, as a smaller JPEG on the device, and not inside the notes', sym.photos.length === 1 && sym.photos[0].note === 'left arm' && db.length === 1 && db[0].jpeg && db[0].id === sym.photos[0].id && !/data:image/.test(await ls(page, 'tth_v1')), JSON.stringify(db));
+  ok('the symptom page shows the photo with its note', await page.locator('.ph-strip img').count() === 1 && /left arm/.test(await page.textContent('.ph-strip')));
+  await page.locator('.ph-strip button').first().click(); await page.waitForTimeout(300); ok('a photo opens larger', await page.locator('dialog[open] .ph-full img').count() === 1); const v1 = await axeNow(page); ok('axe: photo viewer', v1.length === 0, v1.join(' | ')); await page.keyboard.press('Escape');
+  await go(page, 'passport'); await page.locator('.ph-me input[type=file]').setInputFiles(pngFile()); await page.waitForTimeout(900); s = JSON.parse(await ls(page, 'tth_v1'));
+  ok('a passport photo is saved', typeof s.data.me.passport.photo === 'string' && (await idbPhotos(page)).length === 2 && await page.locator('.ph-face img').count() === 1); const v2 = await axeNow(page); ok('axe: passport with a photo', v2.length === 0, v2.join(' | '));
+  await page.getByLabel('Your name').fill('Pat Sample'); await page.waitForTimeout(800); await go(page, 'card'); await page.waitForTimeout(500); ok('the emergency card shows the photo', await page.locator('.paper img.card-face').count() === 1);
+  await go(page, 'reports/onepage'); await page.waitForTimeout(300); await page.evaluate(() => { const sw = Array.from(document.querySelectorAll('label.switch')).find((l) => /Include photos/.test(l.textContent)); sw.querySelector('input').click(); }); await page.waitForTimeout(700);
+  ok('a report can include the photos', await page.locator('.paper .p-photos img').count() === 2); await page.evaluate(() => { document.querySelector('details.more.noprint').open = true; });
+  const [h] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Web page' }).click()]); const html = fs.readFileSync(await h.path(), 'utf8'); ok('the saved web page carries the photos inside the file', (html.match(/<img src="data:image\/jpeg;base64,/g) || []).length === 2 && !/https?:\/\//.test(html.replace(/health\.taylortailored\.co\.uk/g, '')));
+  const [pdf] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save as PDF' }).click()]); const pb = fs.readFileSync(await pdf.path()).toString('latin1'); ok('the PDF is tagged for screen readers', /\/StructTreeRoot/.test(pb) && /\/MarkInfo << \/Marked true >>/.test(pb) && /\/S \/H1/.test(pb) && /\/S \/LI/.test(pb));
+  // backup carries photos; delete everything removes them; restore brings them back
+  await go(page, 'settings/privacy'); await page.waitForTimeout(400); ok('the privacy screen counts the photos', /2 photos/.test(await page.textContent('#app')));
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save a backup file' }).click()]); const file = await dl.path(); const bk = JSON.parse(fs.readFileSync(file, 'utf8')); ok('a backup file holds the photos', Array.isArray(bk.photos) && bk.photos.length === 2 && bk.photos.every((x) => x.data.indexOf('data:image/jpeg') === 0));
+  await page.getByRole('button', { name: 'Delete everything on this device' }).click(); await page.getByRole('button', { name: 'Delete everything', exact: true }).click(); await page.waitForTimeout(900); db = await idbPhotos(page); ok('delete everything removes the photos too', db.length === 0 && (await ls(page, 'tth_v1')) === null, JSON.stringify(db));
+  await page.goto(BASE + '#/settings/privacy'); await page.waitForTimeout(400); await page.setInputFiles('input[type=file]', file); await page.getByRole('button', { name: 'Restore', exact: true }).click(); await page.waitForTimeout(300); await page.locator('dialog').getByRole('button', { name: 'Restore', exact: true }).click(); await page.waitForTimeout(1200);
+  ok('restore brings the photos back', (await idbPhotos(page)).length === 2); await go(page, 'symptoms/' + sym.id); await page.waitForTimeout(500); ok('and they show again on the symptom', await page.locator('.ph-strip img').evaluate((i) => i.src.indexOf('data:image/jpeg') === 0));
+  // removing a photo from the symptom
+  await go(page, 'symptoms/' + sym.id + '/edit'); await page.waitForTimeout(400); await page.locator('.ph-card').getByRole('button', { name: 'Remove' }).click(); await page.getByRole('button', { name: 'Save' }).click(); await page.waitForTimeout(400); ok('a removed photo is gone from the symptom', JSON.parse(await ls(page, 'tth_v1')).data.me.symptoms[0].photos.length === 0 && await page.locator('.ph-strip').count() === 0);
+  await page.goto(BASE + '#/demo'); await page.waitForTimeout(800); await go(page, 'passport'); await page.locator('.ph-me input[type=file]').setInputFiles(pngFile()); await page.waitForTimeout(700); ok('photos cannot be added in the example', /cannot be added in the example/.test(await toastText(page)));
+  ok('no errors', page._errs.length === 0, page._errs.join(' | ')); await ctx.close();
+};
+
+T.v111_passphrase_lock = async () => {
+  const { ctx, page } = await ctxPage(); await page.goto(BASE + '#/medicines/new'); await page.waitForTimeout(300); await page.getByLabel('What is the medicine called?').fill('Secretamol'); await page.getByRole('button', { name: 'Save' }).click(); await page.waitForTimeout(200);
+  await go(page, 'passport'); await page.locator('.ph-me input[type=file]').setInputFiles(pngFile()); await page.waitForTimeout(900);
+  await go(page, 'settings/lock'); const v0 = await axeNow(page); ok('axe: lock settings (off)', v0.length === 0, v0.join(' | '));
+  await page.getByLabel('Choose a passphrase').fill('short'); await page.getByRole('button', { name: 'Turn the lock on' }).click(); await page.waitForTimeout(200); ok('a short passphrase is refused', /at least 8/.test(await page.textContent('.err')) && (await ls(page, 'tth_v1_locked')) === null);
+  await page.getByLabel('Choose a passphrase').fill('correct horse battery'); await page.getByLabel('Type it again').fill('correct horse battery'); await page.getByRole('button', { name: 'Turn the lock on' }).click(); await page.waitForTimeout(200); ok('the warning about a forgotten passphrase must be ticked', /tick the box/.test(await page.textContent('.err')));
+  await page.locator('label.check input').check(); await page.getByRole('button', { name: 'Turn the lock on' }).click(); await page.waitForTimeout(2500);
+  const sealed = await ls(page, 'tth_v1_locked'); let db = await idbPhotos(page);
+  ok('with the lock on, the notes on the device are encrypted and the readable copy is gone', (await ls(page, 'tth_v1')) === null && !!sealed && !/Secretamol/.test(sealed) && !/profiles/.test(sealed), (sealed || '').slice(0, 80));
+  ok('photos are stored encrypted too', db.length === 1 && db[0].sealed && !db[0].plain, JSON.stringify(db)); ok('only region and ids are left readable for the planner', /^\{"region":"uk","active":"me","ids":\["me"\]\}$/.test(await ls(page, 'tth_pub')), await ls(page, 'tth_pub'));
+  await go(page, 'medicines'); ok('the notebook still works in this tab', /Secretamol/.test(await page.textContent('#app'))); await go(page, 'medicines/new'); await page.getByLabel('What is the medicine called?').fill('Addedwhilelocked'); await page.getByRole('button', { name: 'Save' }).click(); await page.waitForTimeout(600);
+  await page.reload(); await page.waitForTimeout(900); ok('reloading the same tab does not ask again', /Addedwhilelocked/.test(await page.textContent('#app')) && await page.locator('.lockscreen').count() === 0);
+  const B = await ctx.newPage(); B._errs = []; B.on('pageerror', (e) => B._errs.push(String(e).slice(0, 200))); await B.goto(BASE + '#/medicines'); await B.waitForTimeout(700);
+  ok('a new tab shows the lock screen and none of the notes', await B.locator('.lockscreen').count() === 1 && !/Secretamol|Addedwhilelocked/.test(await B.textContent('body')) && await B.locator('.side .nav').isHidden());
+  const v1 = await axeNow(B); ok('axe: lock screen', v1.length === 0, v1.join(' | ')); ok('lock screen fits a 320 pixel phone', (await (async () => { await B.setViewportSize({ width: 320, height: 640 }); await B.waitForTimeout(200); const o = await noSideScroll(B); await B.setViewportSize({ width: 1280, height: 860 }); return o; })()) <= 0);
+  await B.getByLabel('Your passphrase').fill('wrong passphrase'); await B.getByRole('button', { name: 'Open my notes' }).click(); await B.waitForTimeout(1800); ok('a wrong passphrase opens nothing and changes nothing', /did not open your notes/.test(await B.textContent('#lk-err')) && await B.locator('.lockscreen').count() === 1 && (await ls(B, 'tth_v1')) === null);
+  await B.getByLabel('Your passphrase').fill('correct horse battery'); await B.getByRole('button', { name: 'Open my notes' }).click(); await B.waitForTimeout(2200);
+  ok('the right passphrase opens the notes, including what was added while the lock was on', /Secretamol/.test(await B.textContent('#app')) && /Addedwhilelocked/.test(await B.textContent('#app')), (await B.textContent('#app')).slice(0, 200));
+  await go(B, 'passport'); await B.waitForTimeout(700); ok('the encrypted photo opens', await B.locator('.ph-face img').evaluate((i) => i.src.indexOf('data:image/jpeg') === 0));
+  await B.goto(BASE + 'gp-notes/'); await B.waitForTimeout(700); ok('the planner still opens while the notebook is locked', await B.locator('h1').count() >= 1 && B._errs.length === 0, B._errs.join('|'));
+  await B.goto(BASE + '#/settings/lock'); await B.waitForTimeout(900); const v2 = await axeNow(B); ok('axe: lock settings (on)', v2.length === 0, v2.join(' | '));
+  await B.getByRole('button', { name: 'Lock now' }).click(); await B.waitForTimeout(600); ok('Lock now closes the notes in that tab', await B.locator('.lockscreen').count() === 1 && await B.evaluate(() => sessionStorage.getItem('tth_k')) === null);
+  // back in the first tab: turn the lock off with the passphrase
+  await page.goto(BASE + '#/settings/lock'); await page.waitForTimeout(900); await page.getByLabel('Your current passphrase').fill('nope nope nope'); await page.getByRole('button', { name: 'Turn the lock off' }).click(); await page.waitForTimeout(1500); ok('turning the lock off needs the passphrase', /not the current passphrase/.test(await page.textContent('.err')) && (await ls(page, 'tth_v1')) === null);
+  await page.getByLabel('Your current passphrase').fill('correct horse battery'); await page.getByRole('button', { name: 'Turn the lock off' }).click(); await page.waitForTimeout(2500); db = await idbPhotos(page);
+  const plain = JSON.parse(await ls(page, 'tth_v1')); ok('turning the lock off restores readable notes and photos, with nothing lost', plain.data.me.meds.length === 2 && (await ls(page, 'tth_v1_locked')) === null && (await ls(page, 'tth_pub')) === null && db.length === 1 && db[0].jpeg, JSON.stringify(db));
+  // forgotten passphrase: the only way out is to delete, and it says so
+  await page.getByLabel('Choose a passphrase').fill('another passphrase'); await page.getByLabel('Type it again').fill('another passphrase'); await page.locator('label.check input').check(); await page.getByRole('button', { name: 'Turn the lock on' }).click(); await page.waitForTimeout(2500);
+  const C2 = await ctx.newPage(); await C2.goto(BASE); await C2.waitForTimeout(700); await C2.locator('details.more summary').click(); ok('forgotten passphrase: it says plainly that nobody can recover it', /Nobody can recover it/.test(await C2.textContent('.lockscreen')));
+  await C2.getByRole('button', { name: 'Delete everything on this device' }).click(); await C2.getByRole('button', { name: 'Delete everything', exact: true }).click(); await C2.waitForTimeout(900);
+  ok('delete everything from the lock screen clears the locked notes and photos', (await ls(C2, 'tth_v1_locked')) === null && (await idbPhotos(C2)).length === 0 && await C2.locator('.lockscreen').count() === 0);
+  ok('no errors', page._errs.length === 0 && B._errs.length === 0, page._errs.concat(B._errs).join(' | ')); await ctx.close();
+};
+
+T.v111_lock_keeps_people_apart_in_the_planner = async () => {
+  const { ctx, page } = await ctxPage(); await page.goto(BASE + '#/people'); await page.waitForTimeout(400); await page.getByRole('button', { name: 'Add someone' }).click(); await page.getByLabel(/Their name or a nickname/).fill('Mum'); await page.getByRole('button', { name: 'Save' }).click(); await page.waitForTimeout(400);
+  await go(page, 'settings/region'); await page.getByLabel('Where are you?').selectOption('us'); await page.waitForTimeout(200);
+  await go(page, 'settings/lock'); await page.getByLabel('Choose a passphrase').fill('correct horse battery'); await page.getByLabel('Type it again').fill('correct horse battery'); await page.locator('label.check input').check(); await page.getByRole('button', { name: 'Turn the lock on' }).click(); await page.waitForTimeout(2500);
+  await page.goto(BASE + 'gp-notes/'); await page.waitForTimeout(700); const who = await page.textContent('.who11');
+  ok('with the lock on, the planner still keeps to the person who is open, without showing their name', /someone you support/.test(who) && !/Mum/.test(await ls(page, 'tth_pub')), who);
+  ok('and still uses the region chosen in the notebook', /Call 911/.test(await page.textContent('.urgent')));
+  ok('no errors', page._errs.length === 0, page._errs.join(' | ')); await ctx.close();
+};
+
+T.v111_reminders = async () => {
+  const day = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+  const { ctx, page } = await ctxPage(); await seed(page, { tth_v1: notebook({ meds: [{ id: 'm1', name: 'Privatemed', status: 'I take this now', refill: day(9), t: 1, u: 1 }], tasks: [{ id: 't1', text: 'Book the blood test', due: day(4), t: 1, u: 1 }] }) });
+  await page.goto(BASE + '#/medicines/m1'); await page.waitForTimeout(500); await page.getByRole('button', { name: 'Set a daily reminder' }).click(); await page.waitForTimeout(300);
+  ok('the reminder dialog says it does not know the dose', /does not know your dose/.test(await page.textContent('dialog[open]'))); const v = await axeNow(page); ok('axe: reminder dialog', v.length === 0, v.join(' | '));
+  await page.getByRole('button', { name: 'Add another time' }).click(); const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save the calendar file' }).click()]); const ics = fs.readFileSync(await dl.path(), 'utf8');
+  ok('a daily reminder file has one repeating entry per time, with an alert and no medicine name', (ics.match(/BEGIN:VEVENT/g) || []).length === 2 && (ics.match(/RRULE:FREQ=DAILY/g) || []).length === 2 && /T080000/.test(ics) && /T200000/.test(ics) && /BEGIN:VALARM/.test(ics) && /SUMMARY:Medicine reminder\r\n/.test(ics) && !/Privatemed/.test(ics), ics.slice(0, 300));
+  const [rf] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Add the refill date to my calendar' }).click()]); const r2 = fs.readFileSync(await rf.path(), 'utf8'); ok('a refill date becomes an all-day reminder', new RegExp('DTSTART;VALUE=DATE:' + day(9).replace(/-/g, '')).test(r2) && /SUMMARY:Medicine refill/.test(r2) && !/Privatemed/.test(r2));
+  await go(page, 'actions/t1'); const [tk] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Add to my calendar' }).click()]); ok('a thing to do with a date can go in the calendar under a neutral title', /SUMMARY:Health reminder/.test(fs.readFileSync(await tk.path(), 'utf8')));
+  ok('no errors', page._errs.length === 0, page._errs.join(' | ')); await ctx.close();
+};
+
+T.v111_guides = async () => {
+  const { ctx, page } = await ctxPage();
+  for (const slug of ['medication-list', 'symptom-diary', 'health-passport', 'carers']) {
+    const res = await page.goto(BASE + slug + '/'); await page.waitForTimeout(250); const h1 = await page.locator('h1').count(); const words = (await page.textContent('main')).trim().split(/\s+/).length;
+    const v = await axeNow(page); await page.setViewportSize({ width: 320, height: 640 }); await page.waitForTimeout(150); const over = await noSideScroll(page); await page.setViewportSize({ width: 1280, height: 860 });
+    ok('guide page ' + slug + ': loads, one heading, real content, accessible, fits a phone', res.status() === 200 && h1 === 1 && words > 250 && v.length === 0 && over <= 0 && /not checked|does not/.test(await page.textContent('main')) && await page.locator('meta[name=robots]').getAttribute('content') === 'index,follow', JSON.stringify([res.status(), h1, words, v, over]));
+  }
+  const sm = await (await page.request.get(BASE + 'sitemap.xml')).text(); ok('the guides are in the sitemap', ['medication-list', 'symptom-diary', 'health-passport', 'carers'].every((x) => sm.includes('/' + x + '/')));
+  await page.goto(BASE + 'medication-list/'); await page.getByRole('link', { name: 'Start my medication list' }).click(); await page.waitForTimeout(700); ok('a guide\'s button opens the right screen in the notebook', /What is the medicine called/.test(await page.textContent('#app')));
+  ok('no errors', page._errs.length === 0, page._errs.join(' | ')); await ctx.close();
+};
+
+T.v111_new_screens_fit_small_phones = async () => {
+  const { ctx, page } = await ctxPage({ viewport: { width: 320, height: 640 } }); await seed(page, { ttgp_prefs: { size: 3 }, tth_v1: notebook({ meds: [{ id: 'm1', name: 'Testamol', dose: '5 mg', status: 'I take this now', t: 1, u: 1 }], symptoms: [{ id: 's1', name: 'Rash', status: 'Still happening', discuss: true, t: 1, u: 1 }] }) });
+  const bad = [];
+  for (const r of ['settings/lock', 'symptoms/s1/edit', 'passport', 'medicines/m1', 'reports/onepage', 'settings']) { await page.goto(BASE + '#/' + r); await page.waitForTimeout(350); const o = await noSideScroll(page); if (o > 0) bad.push(r + ' +' + o); }
+  await page.goto(BASE + '#/reports/onepage'); await page.waitForTimeout(300); await page.getByRole('button', { name: 'Share', exact: true }).click(); await page.waitForTimeout(300); const dOver = await page.evaluate(() => { const d = document.querySelector('dialog[open]'); return d.scrollWidth - d.clientWidth; }); if (dOver > 0) bad.push('share dialog +' + dOver);
+  ok('new screens have no sideways scrolling at 320 pixels with the largest text', bad.length === 0, bad.join(' | ')); await ctx.close();
 };
 
 (async () => {
