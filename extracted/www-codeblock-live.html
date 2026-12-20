@@ -1,0 +1,308 @@
+<div id="mediavine-settings" data-blocklist-all="1"></div>
+<div id="ad-management-config-settings" data-blocklist-all="1"></div>
+<!-- My GP Notes v10.3.0, 19 Dec 2026. The planner is served from https://health.taylortailored.co.uk/gp-notes/ and shown in the frame below. -->
+<style>
+/* My GP Notes page (v10.2, 19 Dec 2026). These rules live in this page's code block, so they apply to /gp-notes only. */
+/* A health tool should not sit beside unrelated promotions: hide the book announcement, the story feed and the bookshelf here. */
+.sqs-announcement-bar-dropzone,.tte-feed,.tt-bks-wrap{display:none!important}
+#ttgp-wrap{max-width:48rem;margin:0 auto;border:0;padding:0;background:transparent;color:inherit;overflow:visible}
+#ttgp-wrap[popover]{display:block;position:static;inset:auto;width:auto;height:auto}
+#ttgp-frame{width:100%;min-height:60vh;border:0;display:block;background:#F6F5F0;border-radius:14px}
+/* Planner open: it fills the screen so nothing else is shown while health details are entered. */
+html.ttgp-app,html.ttgp-app body{overflow:hidden!important}
+html.ttgp-app #ttgp-wrap{position:fixed!important;top:0;left:0;right:0;bottom:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;z-index:2147483646;background:#F6F5F0}
+html.ttgp-app #ttgp-wrap::backdrop{background:#F6F5F0}
+html.ttgp-app #ttgp-frame{width:100%!important;height:100%!important;min-height:0!important;border-radius:0}
+html.ttgp-app .ttgp-anc{z-index:2147483646!important;transform:none!important;filter:none!important;perspective:none!important;contain:none!important;will-change:auto!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;opacity:1!important;overflow:visible!important}
+html.ttgp-app .ttgp-anc-rel{position:relative!important}
+html.ttgp-lock,html.ttgp-lock body{overflow:hidden!important}
+/* Plain-HTML information about the tool, readable without the planner and by search engines. */
+#ttgp-about{max-width:46rem;margin:2.2rem auto 0;padding:1.6rem 1.4rem;background:#fff;border:1px solid #d8d4c4;border-radius:14px;color:#0D2D3C;font:400 17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;text-align:left}
+#ttgp-about h1,#ttgp-about h2{font-family:Georgia,"Times New Roman",serif!important;color:#0D2D3C!important;line-height:1.25!important;letter-spacing:0!important;text-transform:none!important}
+#ttgp-about h1{font-size:clamp(24px,4.4vw,32px)!important;margin:0 0 .6rem!important}
+#ttgp-about h2{font-size:21px!important;margin:1.7rem 0 .5rem!important}
+#ttgp-about p,#ttgp-about li{font-size:17px!important;line-height:1.6!important;color:#0D2D3C!important;margin:0 0 .7rem!important;max-width:none}
+#ttgp-about ul{margin:0 0 .7rem!important;padding-left:1.25rem!important;list-style:disc}
+#ttgp-about ol{margin:0 0 .7rem!important;padding-left:1.25rem!important;list-style:decimal}
+#ttgp-about a{color:#00504c!important;text-decoration:underline}
+#ttgp-about details{border-top:1px solid #d8d4c4;padding:.15rem 0}
+#ttgp-about details:last-of-type{border-bottom:1px solid #d8d4c4}
+#ttgp-about summary{cursor:pointer;font-weight:700;padding:.75rem 0;min-height:24px;color:#0D2D3C;font-size:17px}
+#ttgp-about summary:focus-visible,#ttgp-about a:focus-visible,#ttgp-start:focus-visible{outline:3px solid #b35c00;outline-offset:3px}
+#ttgp-about details p{margin:0 0 .9rem!important}
+#ttgp-about .ttgp-small{font-size:15px!important;color:#37465c!important;margin-top:1.2rem!important}
+#ttgp-about a#ttgp-start{display:inline-block;margin:.4rem 0 0;padding:.8rem 1.3rem;border-radius:12px;background:#006D68;color:#fff!important;font-weight:700;text-decoration:none!important;border:2px solid #006D68;font-size:17px;cursor:pointer;font-family:inherit}
+@media (prefers-color-scheme:dark){#ttgp-frame{background:#061B27}}
+#ttgp-fail{max-width:46rem;margin:1rem auto;padding:1rem 1.2rem;background:#fff;border:2px solid #8c1010;border-radius:12px;color:#0D2D3C;font:400 17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+#ttgp-fail[hidden]{display:none}
+#ttgp-fail a{color:#00504c;text-decoration:underline}
+</style>
+<div id="ttgp-wrap"><iframe id="ttgp-frame" title="My GP Notes appointment planner" src="https://health.taylortailored.co.uk/gp-notes/" allow="clipboard-write" referrerpolicy="no-referrer"></iframe></div>
+<p id="ttgp-fail" hidden>The planner did not load. <a href="https://health.taylortailored.co.uk/gp-notes/">Open the planner on its own page</a>.</p>
+<section id="ttgp-about" aria-labelledby="ttgp-about-h">
+<h1 id="ttgp-about-h">Prepare for your GP appointment: a free checklist and notes planner</h1>
+<p>My GP Notes helps you prepare for a GP appointment. Tick your symptoms, list your medicines, choose the questions you want to ask, and take clear notes with you on your phone or on paper. It is free, and you do not need an account.</p>
+<p><a href="#ttgp-wrap" id="ttgp-start">Open the planner</a></p>
+<h2>How to prepare for a GP appointment</h2>
+<p>The NHS suggests a few things to do before you see a doctor. The planner has a place for each one.</p>
+<ol>
+<li>Decide on your two or three most important questions. In the planner, choose your questions and mark the one that matters most.</li>
+<li>Make a list of your medicines, vitamins and supplements. In the planner, add each one, or tick that you will bring the packaging.</li>
+<li>Note your symptoms, when they began, and what makes them better or worse. In the planner, tick each symptom and answer the short questions about it.</li>
+<li>Tell the surgery if you need an interpreter or other support to communicate. In the planner, tick your communication needs so they are near the top of your page.</li>
+<li>Take someone with you if that would help. In the planner, choose “Helping someone else” to prepare notes for another person.</li>
+</ol>
+<p>Source: <a href="https://www.nhs.uk/nhs-services/gps/what-to-ask-your-doctor/" rel="noopener" target="_blank">NHS, “What to ask your doctor”</a>. My GP Notes is not part of the NHS and is not endorsed by it.</p>
+<h2>Who it is for</h2>
+<p>Adults in the UK who want to make the most of a short appointment: people with several things to raise, people who find it hard to remember everything in the room, and carers preparing for someone else. You do not need to be good with computers. Almost everything is done by ticking boxes.</p>
+<h2>What you can do with it</h2>
+<ul>
+<li>Tick your symptoms from a list, search in everyday words, or point to where it hurts on a body picture.</li>
+<li>Say when it started, how it has changed and how it affects your everyday life.</li>
+<li>List your medicines and allergies, and choose questions to ask your doctor.</li>
+<li>Pick the three things that matter most, so they come first on your page.</li>
+<li>Show your notes on your phone, print them, save a PDF, copy them, or email them to yourself.</li>
+<li>Use the large-text view during the appointment, and note what you agreed afterwards.</li>
+<li>Make it easier to read: larger text, high contrast, dark mode, more spacing and read-aloud buttons.</li>
+</ul>
+<h2>The notes you can make</h2>
+<ul>
+<li>A quick summary, or a full summary with everything you entered.</li>
+<li>Large-print and extra-large-print versions, in a black-and-white friendly layout, with space for handwriting.</li>
+<li>Short text with a character counter, to paste into an online GP form.</li>
+<li>A blank form to print and fill in by hand.</li>
+<li>A health card and a health summary from the health tools below.</li>
+</ul>
+<p>Your notes only contain what you ticked or typed. The planner does not add anything, and it does not interpret your answers.</p>
+<h2>Part of Taylor Tailored Health</h2>
+<p>My GP Notes is the first part of Taylor Tailored Health: everything that matters about your health, in one place. These simple tools are already inside the planner, under “Taylor Tailored Health”. Each one is a list you keep yourself on your own device:</p>
+<ul>
+<li>My Medicines, My Health Tracker and My Lab Results, where you copy in your own readings and results exactly as written.</li>
+<li>My Care Plan and My Health Calendar, with appointments you can add to your phone calendar.</li>
+<li>My Health Passport, a card for a new doctor, and My Health Summary, everything on one printable page.</li>
+<li>My Conditions, My Family Health, My Preventive Health, My Wellbeing, My Health Records and My Healthcare Costs.</li>
+</ul>
+<p>None of these tools diagnose, explain results or give advice.</p>
+<h2>Outside the UK</h2>
+<p>The planner is written in British English for the UK. In “Taylor Tailored Health” you can choose another country or region, which changes the emergency number shown at the top. Other languages are not available yet.</p>
+<h2>Easy to read and use</h2>
+<p>Choose “Easier to read” at the top of the planner for four text sizes, high contrast, dark mode, a soft background, wider spacing, bigger buttons, reduced movement, one question at a time and read-aloud buttons. Every question can be skipped. All of this is free.</p>
+<h2>How to start</h2>
+<p>Choose “Prepare for my GP appointment” and tick what applies. One tick is enough to make a page of notes. To look around first, choose “Try with example information”, which uses a made-up person.</p>
+<h2>Your privacy</h2>
+<p>The planner does not send what you tick or type to Taylor Tailored or to anyone else. Your notes are kept in this web browser, on this device, so that you can come back to them. You can turn saving off, or delete everything, at the bottom of the planner. On a shared computer, turn saving off.</p>
+<p>The planner runs at its own address, health.taylortailored.co.uk, apart from the rest of this website, and it is blocked from making network requests while you use it. Notes saved on this device before 19 December 2026 are moved to that address, on this device, the first time you open this page.</p>
+<p>This page uses Google Analytics, under the site’s cookie settings. It counts visits, and it counts when the planner or the example is opened. Those counts never include anything you tick or type.</p>
+<h2>What it does not do</h2>
+<p>My GP Notes helps you prepare. It cannot tell you what is wrong, assess how urgent your symptoms are, or contact a healthcare professional, and no one monitors your answers. It has not had an independent clinical or privacy review, and it is not endorsed by the NHS. In an emergency, call 999.</p>
+<h2>Common questions</h2>
+<details><summary>Is My GP Notes free?</summary><p>Yes. It is free to use and there is no account to create.</p></details>
+<details><summary>Will my GP receive my notes automatically?</summary><p>No. Nothing is sent. You show, print or give your notes to your GP yourself.</p></details>
+<details><summary>Where are my notes kept?</summary><p>In this web browser, on this device, if saving is switched on. Clearing your browser data, or choosing “Delete everything” in the planner, removes them. You can also save a backup file and protect it with a passphrase.</p></details>
+<details><summary>Can I use it for someone else?</summary><p>Yes. Choose “Helping someone else” in the planner, or sit together and choose the answers with them.</p></details>
+<details><summary>What should I write down before a GP appointment?</summary><p>Your two or three most important questions, the medicines you take, and your symptoms: when they began and what makes them better or worse. That is what the NHS suggests, and the planner has a place for each. My GP Notes is not part of the NHS.</p></details>
+<details><summary>Can I print my notes or save a PDF?</summary><p>Yes. When your notes are ready, choose “Print my notes”, or choose “Save as PDF” to download a PDF file. The PDF is made on your own device. You can also print a blank form to fill in by hand.</p></details>
+<details><summary>Who runs My GP Notes?</summary><p>Taylor Tailored Ltd, an independent UK publisher. It is not part of the NHS and is not a healthcare provider. You can get in touch through the <a href="/contact">contact page</a>.</p></details>
+<details><summary>Is there an app?</summary><p>Not yet. My GP Notes works in your phone’s web browser today. It is not in the App Store or on Google Play.</p></details>
+<p class="ttgp-small">My GP Notes is made by Taylor Tailored for adults in the UK. It is a tool for preparing for an appointment, not medical advice.</p>
+</section>
+<script type="application/ld+json">{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebApplication",
+   "@id": "https://www.taylortailored.co.uk/gp-notes#app",
+   "name": "My GP Notes",
+   "alternateName": "My GP Notes by Taylor Tailored",
+   "url": "https://www.taylortailored.co.uk/gp-notes",
+   "description": "A free checklist and notes planner that helps adults in the UK prepare for a GP appointment: tick symptoms, list medicines, choose questions to ask and take clear notes on a phone, on paper or as a PDF. No account. Notes stay in the browser on the user's device.",
+   "applicationCategory": "HealthApplication",
+   "operatingSystem": "Any",
+   "browserRequirements": "Requires JavaScript and a modern web browser",
+   "inLanguage": "en-GB",
+   "isAccessibleForFree": true,
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "GBP"
+   },
+   "featureList": [
+    "Symptom checklist with plain-word search",
+    "Body picture to show where it hurts",
+    "Questions to ask the doctor",
+    "Medicines and allergies list",
+    "Summary to show, print, download as a PDF, copy or email",
+    "Large-text appointment view",
+    "After-appointment record",
+    "Text size, high contrast, dark mode and read-aloud options",
+    "Optional backup file with passphrase",
+    "QR code to open the planner on a phone",
+    "Example with fictional information"
+   ],
+   "publisher": {
+    "@id": "https://www.taylortailored.co.uk/#organization"
+   },
+   "isPartOf": {
+    "@type": "WebSite",
+    "name": "Taylor Tailored Health",
+    "url": "https://www.taylortailored.co.uk/gp-notes"
+   }
+  },
+  {
+   "@type": "FAQPage",
+   "@id": "https://www.taylortailored.co.uk/gp-notes#faq",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Is My GP Notes free?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. It is free to use and there is no account to create."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Will my GP receive my notes automatically?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "No. Nothing is sent. You show, print or give your notes to your GP yourself."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Where are my notes kept?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "In this web browser, on this device, if saving is switched on. Clearing your browser data, or choosing “Delete everything” in the planner, removes them. You can also save a backup file and protect it with a passphrase."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Can I use it for someone else?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. Choose “Helping someone else” in the planner, or sit together and choose the answers with them."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "What should I write down before a GP appointment?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Your two or three most important questions, the medicines you take, and your symptoms: when they began and what makes them better or worse. That is what the NHS suggests, and the planner has a place for each. My GP Notes is not part of the NHS."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Can I print my notes or save a PDF?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. When your notes are ready, choose “Print my notes”, or choose “Save as PDF” to download a PDF file. The PDF is made on your own device. You can also print a blank form to fill in by hand."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Who runs My GP Notes?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Taylor Tailored Ltd, an independent UK publisher. It is not part of the NHS and is not a healthcare provider. You can get in touch through the contact page."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Is there an app?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Not yet. My GP Notes works in your phone’s web browser today. It is not in the App Store or on Google Play."
+     }
+    }
+   ]
+  }
+ ]
+}</script>
+<script>
+/* My GP Notes host script (v10.3). The planner lives at its own address and is shown here in a frame.
+   This script sizes the frame, opens it full screen while it is in use and closes it again. It also does two
+   other things, both described in "Your privacy" on this page:
+   1. Notes saved in this browser under this site's address (before the planner moved) are handed to the planner
+      once, on this device, and then removed from here. They are posted to the planner's address only.
+   2. It counts "planner opened" and "example opened" with the site's own analytics. A count is a fixed word.
+   Messages are accepted only from the planner's address. */
+/* v10.3, interim: this page's title and description are set in the site's page settings and still describe the tool as it was
+   (they mention prompts that are now switched off). Until those settings are changed, the page states what is true now. */
+(function(){try{var T="Prepare for a GP Appointment: Free Checklist – My GP Notes | Taylor Tailored",D="Prepare for a GP appointment with a free checklist. Tick symptoms, list medicines and choose questions, then show, print or save one clear page. No account.";document.title=T;[["meta[name='description']",D],["meta[property='og:description']",D],["meta[name='twitter:description']",D],["meta[itemprop='description']",D],["meta[property='og:title']",T],["meta[name='twitter:title']",T],["meta[itemprop='name']",T]].forEach(function(x){var m=document.querySelector(x[0]);if(m)m.setAttribute("content",x[1])})}catch(e){}})();
+
+(function(){
+var APP="https://health.taylortailored.co.uk";
+var f=document.getElementById("ttgp-frame"),wrap=document.getElementById("ttgp-wrap"),root=document.documentElement;
+if(!f||!wrap||window.__ttgpHost)return;window.__ttgpHost=1;
+var app=false,last=0,watch=false,locked=false,raf=0,deb=0,inerted=[],raised=[],usePop=false,alive=false,counted={},migN=0;
+var KEYS=["ttgp_draft","ttgp_save","ttgp_prefs","ttgp_hist","ttgp_health"];
+try{usePop=typeof wrap.showPopover==="function"&&!/[?&#]ttgp-nopop\b/.test(location.href)}catch(e){usePop=false}
+if(usePop){try{wrap.setAttribute("popover","manual")}catch(e){usePop=false}}
+function send(o){try{o.ttgpHost=1;f.contentWindow.postMessage(o,APP)}catch(e){}}
+function count(n){if(counted[n])return;counted[n]=1;try{if(typeof window.gtag==="function")window.gtag("event",n)}catch(e){}}
+function migrate(){if(migN++>3)return;var d={},n=0,i,v;
+ try{for(i=0;i<KEYS.length;i++){v=localStorage.getItem(KEYS[i]);if(typeof v==="string"){d[KEYS[i]]=v;n++}}}catch(e){return}
+ if(n)send({type:"migrate",data:d})}
+function migrated(ok){var i;if(!ok||!ok.length)return;
+ try{for(i=0;i<ok.length;i++)if(KEYS.indexOf(ok[i])>=0)localStorage.removeItem(ok[i])}catch(e){}}
+/* the part of the frame the reader can actually see, in the frame's own coordinates */
+function vp(){var r=f.getBoundingClientRect(),vh=window.innerHeight||root.clientHeight,t=Math.max(0,r.top),b=Math.min(vh,r.bottom);
+ if(!app&&b-t>60&&document.elementFromPoint){var cx=Math.min(Math.max(r.left+r.width/2,2),(window.innerWidth||root.clientWidth)-2),y,n;
+  y=t+2;n=0;while(y<b-40&&n++<60&&document.elementFromPoint(cx,y)!==f)y+=8;if(n>1)t=y;
+  y=b-2;n=0;while(y>t+40&&n++<60&&document.elementFromPoint(cx,y)!==f)y-=8;if(n>1)b=y}
+ return {top:Math.round(t-r.top),h:Math.round(Math.max(0,b-t))}}
+function sendVp(type){send({type:type||"vp",vp:vp()})}
+function setH(h){if(app)return;h=Math.ceil(h);if(h>200&&Math.abs(h-last)>2){last=h;f.style.height=h+"px";f.style.minHeight="0"}}
+function ancestors(on){var i,n;
+ if(on){for(n=wrap.parentNode;n&&n!==document.body&&n.nodeType===1;n=n.parentNode){n.classList.add("ttgp-anc");raised.push(n);
+   try{if(getComputedStyle(n).position==="static")n.classList.add("ttgp-anc-rel")}catch(e){}}}
+ else{for(i=0;i<raised.length;i++)raised[i].classList.remove("ttgp-anc","ttgp-anc-rel");raised=[]}}
+function inert(on){var n,p,c;
+ if(on){for(n=wrap;n&&n!==document.body;n=p){p=n.parentNode;if(!p)break;
+   for(c=p.firstElementChild;c;c=c.nextElementSibling){if(c!==n&&c.tagName!=="SCRIPT"&&c.tagName!=="STYLE"&&c.tagName!=="LINK"&&!c.hasAttribute("inert")){c.setAttribute("inert","");inerted.push(c)}}}}
+ else{for(n=0;n<inerted.length;n++)inerted[n].removeAttribute("inert");inerted=[]}}
+function enter(){if(app)return;app=true;root.classList.remove("ttgp-lock");locked=false;root.classList.add("ttgp-app");
+ if(usePop){try{wrap.showPopover()}catch(e){usePop=false}}
+ if(!usePop)ancestors(true);
+ inert(true);
+ try{history.pushState({ttgpApp:1},"")}catch(e){}
+ try{f.contentWindow.focus()}catch(e){}}
+function leave(){if(!app)return;app=false;
+ if(usePop){try{wrap.hidePopover()}catch(e){}}
+ ancestors(false);inert(false);root.classList.remove("ttgp-app");
+ f.style.height=(last||600)+"px";
+ try{if(history.state&&history.state.ttgpApp)history.back()}catch(e){}
+ try{var y=wrap.getBoundingClientRect().top+(window.pageYOffset||0)-110;window.scrollTo(0,Math.max(0,y))}catch(e){}
+ setTimeout(function(){sendVp()},80)}
+function lock(on){if(app){locked=false;root.classList.remove("ttgp-lock");return}
+ if(on&&!locked){var r=f.getBoundingClientRect(),vh=window.innerHeight||root.clientHeight,v=vp();
+  /* if only a sliver of the planner is in view, bring more of it in before the dialog opens */
+  if(v.h<Math.min(460,vh*.6)){if(r.top>0&&r.bottom>vh)window.scrollBy(0,Math.min(r.top-100,r.bottom-vh));else if(r.bottom<vh&&r.top<0)window.scrollBy(0,-Math.min(vh-r.bottom,-r.top))}
+  locked=true;root.classList.add("ttgp-lock")}
+ else if(!on&&locked){locked=false;root.classList.remove("ttgp-lock")}
+ sendVp()}
+window.addEventListener("message",function(e){var d=e.data;if(e.source!==f.contentWindow||e.origin!==APP||!d||d.ttgp!==1)return;
+ if(d.type==="ready"){alive=true;var x=document.getElementById("ttgp-fail");if(x)x.hidden=true;sendVp("hello");migrate()}
+ else if(d.type==="h"){setH(d.h+8)}
+ else if(d.type==="mode"){if(d.app){enter();count("gp_planner_open")}else leave()}
+ else if(d.type==="migrated"){migrated(d.ok)}
+ else if(d.type==="ev"){if(d.n==="example")count("gp_example_open")}
+ else if(d.type==="watch"){watch=!!d.on;if(watch)sendVp()}
+ else if(d.type==="lock"){lock(!!d.on)}});
+function onMove(){if(app)return;
+ if(watch||locked){if(!raf)raf=requestAnimationFrame(function(){raf=0;sendVp()})}
+ else{clearTimeout(deb);deb=setTimeout(sendVp,140)}}
+window.addEventListener("scroll",onMove,{passive:true});
+window.addEventListener("resize",onMove);
+/* phone Back button: close the planner and stay on the page instead of leaving the site */
+window.addEventListener("popstate",function(){if(app)send({type:"home"})});
+f.addEventListener("load",function(){sendVp("hello")});
+sendVp("hello");
+/* if the planner has not answered after 12 seconds, offer a plain link to it */
+setTimeout(function(){if(!alive){var x=document.getElementById("ttgp-fail");if(x)x.hidden=false}},12000);
+var st=document.getElementById("ttgp-start");
+if(st)st.addEventListener("click",function(e){e.preventDefault();send({type:"start"});try{f.contentWindow.focus()}catch(x){}});
+})();
+</script>

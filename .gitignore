@@ -1,0 +1,5 @@
+node_modules/
+dist/
+shots/
+src/js/_*.gen.js
+*.log
