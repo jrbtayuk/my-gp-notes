@@ -198,7 +198,7 @@ T.planner_flow = async () => {
   await page.evaluate(() => { const d = document.querySelectorAll('details.tsec')[1]; d.open = true; const c = d.querySelectorAll('input[type=checkbox]'); c[0].click(); c[1].click(); }); await page.waitForTimeout(300);
   ok('count updates', /2 ticked/.test(await page.textContent('.tbar'))); await page.getByRole('button', { name: /Make my notes/ }).click(); await page.waitForTimeout(400);
   ok('notes are made', /Your notes are ready/.test(await page.textContent('h1')) && /back pain/i.test(await page.textContent('.sheet')));
-  const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save as PDF' }).click()]); const buf = fs.readFileSync(await dl.path()); ok('planner PDF still works', buf.slice(0, 5).toString() === '%PDF-' && buf.includes('back pain'));
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save as PDF' }).click()]); const buf = fs.readFileSync(await dl.path()); ok('planner PDF still works', buf.slice(0, 5).toString() === '%PDF-' && /back pain/i.test(buf.toString('latin1')));
   await page.waitForTimeout(2300); ok('autosave still writes the draft', !!(await ls(page, 'ttgp_draft'))); await page.reload(); await page.waitForTimeout(500); ok('welcome back after reload', /Welcome back/.test(await page.textContent('#app')) && /not sent anywhere/.test(await page.textContent('.welcome')));
   ok('no errors', page._errs.length === 0, page._errs.join(' | ')); await ctx.close();
 };
@@ -690,6 +690,62 @@ T.v111_new_screens_fit_small_phones = async () => {
   for (const r of ['settings/lock', 'symptoms/s1/edit', 'passport', 'medicines/m1', 'reports/onepage', 'settings']) { await page.goto(BASE + '#/' + r); await page.waitForTimeout(350); const o = await noSideScroll(page); if (o > 0) bad.push(r + ' +' + o); }
   await page.goto(BASE + '#/reports/onepage'); await page.waitForTimeout(300); await page.getByRole('button', { name: 'Share', exact: true }).click(); await page.waitForTimeout(300); const dOver = await page.evaluate(() => { const d = document.querySelector('dialog[open]'); return d.scrollWidth - d.clientWidth; }); if (dOver > 0) bad.push('share dialog +' + dOver);
   ok('new screens have no sideways scrolling at 320 pixels with the largest text', bad.length === 0, bad.join(' | ')); await ctx.close();
+};
+
+// ---------- v11.2: the page for the GP, and the waiting-room screen ----------
+const gpText = async (page, patch) => page.evaluate((p) => { const g = window.__gp; g.load(Object.assign({}, p)); const S = g.S(); (S.symptoms || []).forEach((s) => { ['when', 'painLoc', 'feel', 'worse', 'helps', 'prompts'].forEach((k) => { s[k] = s[k] || []; }); s.cat = s.cat || 'other'; s.key = s.key || 'c|' + s.name.toLowerCase(); ['start', 'exN', 'exU', 'how', 'still', 'often', 'lasts', 'change', 'trouble', 'side', 'reporter', 'note'].forEach((k) => { s[k] = s[k] || ''; }); }); g.open('output'); return document.querySelector('.sheet').innerText; }, patch);
+T.v112_gp_page_hides_nothing = async () => {
+  const { ctx, page } = await ctxPage(); await page.goto(BASE + 'gp-notes/'); await page.waitForTimeout(500);
+  const names = ['Knee pain', 'Feeling tired', 'Chest pain', 'Cough', 'Weight loss', 'Headache', 'Dizziness', 'Rash', 'Back pain'];
+  let x = await gpText(page, { symptoms: names.map((name) => ({ name })), questions: ['Q one?', 'Q two?', 'Q three?', 'Q four?', 'Q five?'] });
+  ok('every symptom is named, however many there are', names.every((n) => x.toLowerCase().includes(n.toLowerCase())), x.slice(0, 500));
+  ok('other symptoms are in the glance block, above the detail', x.toLowerCase().indexOf('chest pain') < (x.indexOf('More detail') < 0 ? 1e9 : x.indexOf('More detail')) && /Also to cover: /.test(x));
+  ok('missing allergies and medicines are said out loud', /I have not filled in my allergies or my medicines\. Please ask me\./.test(x));
+  ok('questions left off are counted', /2 more questions/.test(x) && /Q one\?/.test(x) && !/Q four\?/.test(x), x.slice(-500));
+  x = await gpText(page, { symptoms: [{ name: 'Knee pain', start: '!I’m not sure', how: 'I’m not sure', often: 'I’m not sure', change: 'I’m not sure' }], allergyType: 'A known allergy', allergyItems: ['Penicillin'], meds: [{ name: 'Warfarin', form: '', strength: '3 mg', qty: '', unit: '', freq: 'Once a day', status: ['Sometimes forgotten'] }] });
+  ok('an allergy is shown by name', /Allergies: Penicillin/.test(x), x); ok('a medicine keeps its strength, how often and its note', /Warfarin 3 mg once a day sometimes forgotten/.test(x), x);
+  ok('no “not filled in” line when both are given', !/not filled in my/.test(x)); ok('“not sure” is shown as not sure', /not sure how it began/.test(x) && /not sure if it has changed/.test(x), x);
+  x = await gpText(page, { symptoms: [{ name: 'Knee pain', still: 'No' }], allergyType: 'No known allergies', medFlags: ['I do not take any medicines'] });
+  ok('no known allergies reads as the person’s own knowledge', /Allergies: none that I know of/.test(x)); ok('not happening now is said', /not happening now/i.test(x)); ok('a stated “no medicines” is shown', /Medicines: i do not take any medicines/i.test(x), x);
+  x = await gpText(page, { symptoms: [{ name: 'Knee pain' }, { name: 'Private thing' }], edits: { other: 'Something I reworded' } });
+  ok('wording changed in another summary is respected', /Something I reworded/.test(x) && !/Private thing/.test(x), x);
+  x = await gpText(page, { who: 'My parent', symptoms: [{ name: 'Falls' }] }); ok('says when it is about someone else', /These notes are about/.test(x) && /prepared by the person helping/.test(x), x.slice(0, 300));
+  x = await gpText(page, { symptoms: [{ name: 'Knee pain' }, { name: 'Cough' }], mainSymptom: 'c|knee pain', top3: ['Cough', 'My tablets', ''] }); ok('the person’s own number one leads', x.indexOf('Cough') < x.indexOf('Knee pain') && /Also to cover: My tablets; Knee pain/.test(x), x.slice(0, 300));
+  x = await gpText(page, { symptoms: [{ name: 'Knee pain' }], concern: '<img src=x onerror=alert(1)>' + ' word'.repeat(80) }); ok('typed words are text, and a long one says it was shortened', /<img src=x/.test(x) && /the rest is in my full notes/.test(x) && await page.locator('.sheet img').count() === 0);
+  x = await gpText(page, {}); ok('empty notes make an empty page, not a half-filled one', /Nothing has been added yet/.test(x) && !/Please ask me/.test(x));
+  ok('no errors', page._errs.length === 0, page._errs.join(' | ')); await ctx.close();
+};
+T.v112_gp_page_formats = async () => {
+  const { ctx, page } = await ctxPage(); await page.goto(BASE + 'gp-notes/'); await page.waitForTimeout(500); await page.locator('#btnDemo').click(); await page.getByRole('button', { name: /Make my notes/ }).click(); await page.waitForTimeout(300);
+  ok('the GP page is shown first', await page.getByRole('button', { name: 'For my GP', exact: true }).getAttribute('aria-pressed') === 'true' && /At a glance/.test(await page.textContent('.sheet')));
+  const n = await page.evaluate(() => document.querySelector('.gp12 .big12').innerText.split(/\s+/).length); ok('the glance block of the example is 80 words or fewer', n <= 80, String(n));
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save as PDF' }).click()]); const buf = fs.readFileSync(await dl.path()); ok('PDF is one page and holds the main concern', buf.includes('/Count 1 ') && buf.includes('Knee pain'), '');
+  const [d2] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save a text copy' }).click()]); ok('text copy is the GP page', /^FOR MY GP/.test(fs.readFileSync(await d2.path(), 'utf8')));
+  await page.getByRole('button', { name: 'Full summary' }).click(); await page.waitForTimeout(200); ok('full summary still works', /full summary/.test(await page.textContent('.sheet')) && await page.getByRole('button', { name: 'Full summary' }).getAttribute('aria-pressed') === 'true');
+  await page.getByRole('button', { name: 'Quick summary' }).click(); await page.waitForTimeout(200); ok('quick summary still works', /quick summary/.test(await page.textContent('.sheet')));
+  await page.getByRole('button', { name: 'For my GP', exact: true }).click(); await page.getByRole('button', { name: /Save this appointment to my history/ }).click(); ok('history keeps the full notes', /FULL SUMMARY/.test(await ls(page, 'ttgp_hist')));
+  await page.getByRole('button', { name: 'Edit the wording' }).click(); await page.waitForTimeout(200); await page.getByLabel('At a glance').fill('My own words here'); await page.getByRole('button', { name: 'Hide the editing boxes' }).click(); await page.waitForTimeout(200); ok('the GP page can be reworded', /My own words here/.test(await page.textContent('.sheet')));
+  ok('no errors', page._errs.length === 0, page._errs.join(' | ')); await ctx.close();
+};
+T.v112_waiting_room = async () => {
+  const { ctx, page } = await ctxPage({ viewport: { width: 360, height: 760 } }); await page.goto(BASE + 'gp-notes/#waiting'); await page.waitForTimeout(500);
+  ok('the direct address opens it and is tidied away', /What matters most today/.test(await page.textContent('h1')) && !page.url().includes('#waiting'));
+  await page.getByRole('button', { name: 'Show my screen' }).click(); ok('nothing written: says so, stays here', /at least one thing/.test(await page.textContent('.err12')));
+  const f = page.locator('.wait12 input[type=text]'); await f.nth(0).fill('Knee pain'); await f.nth(2).fill('My tablets'); await f.nth(3).fill('Do I need a scan?'); await page.getByRole('button', { name: 'Show my screen' }).click(); await page.waitForTimeout(300);
+  ok('gaps are closed up', (await page.locator('.big3 .t12').allTextContents()).join('|') === 'Knee pain|My tablets'); ok('the question shows', /Do I need a scan\?/.test(await page.textContent('.ask12')));
+  ok('all of it fits on a 360 by 760 phone', await page.evaluate(() => document.querySelector('.ask12').getBoundingClientRect().bottom <= innerHeight));
+  await page.getByRole('button', { name: 'Covered: Knee pain' }).click(); ok('covered can be ticked, by a named button that keeps focus', await page.getByRole('button', { name: 'Covered: Knee pain' }).getAttribute('aria-pressed') === 'true' && await page.evaluate(() => document.activeElement.getAttribute('aria-label') === 'Covered: Knee pain'));
+  await page.getByRole('button', { name: 'Change these' }).click(); await page.waitForTimeout(200); await page.locator('.wait12 input[type=text]').nth(3).fill('Is it serious?'); await page.getByRole('button', { name: 'Show my screen' }).click(); await page.waitForTimeout(200);
+  const q = await page.evaluate(() => window.__gp.S().questions); ok('a changed question replaces the old one', q.length === 1 && q[0] === 'Is it serious?', JSON.stringify(q));
+  await page.getByRole('button', { name: 'Show the page for my GP' }).click(); await page.waitForTimeout(200); const x = await page.locator('.sheet').innerText(); ok('the GP page is built from it', /Knee pain/.test(x) && /Also to cover: My tablets/.test(x) && /My main question: Is it serious\?/.test(x), x);
+  await page.waitForTimeout(2300); await page.goto(BASE + 'gp-notes/#prepare'); await page.waitForTimeout(500); ok('typed words stay chosen on the tick screen', await page.evaluate(() => [...document.querySelectorAll('select')].some((s) => s.value === 'Knee pain')));
+  await page.goto(BASE + 'gp-notes/'); await page.waitForTimeout(500); ok('the way in is on the first screen, once', await page.locator('#wait12').count() === 1); ok('no errors', page._errs.length === 0, page._errs.join(' | ')); await ctx.close();
+};
+T.v112_axe_and_fit = async () => {
+  for (const [w, size, dark] of [[360, 0, true], [320, 3, false], [1280, 0, false]]) { const { ctx, page } = await ctxPage({ viewport: { width: w, height: 760 }, colorScheme: dark ? 'dark' : 'light', bypassCSP: true });
+    await page.addInitScript((s) => { localStorage.setItem('ttgp_prefs', JSON.stringify({ size: s })); }, size); await page.goto(BASE + 'gp-notes/#waiting'); await page.waitForTimeout(500);
+    const chk = async (n) => { await page.addScriptTag({ path: require.resolve('axe-core') }); const r = await page.evaluate(() => window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] })); ok(`${n} at ${w}px size ${size}: no accessibility faults`, r.violations.length === 0, r.violations.map((v) => v.id + ' ' + v.nodes[0].target).join('; ')); ok(`${n} at ${w}px size ${size}: no sideways scroll`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); };
+    await chk('waiting form'); await page.locator('.wait12 input').first().fill('Knee pain stopping me working'); await page.getByRole('button', { name: 'Show my screen' }).click(); await page.waitForTimeout(200); await chk('waiting screen'); await page.getByRole('button', { name: 'Show the page for my GP' }).click(); await page.waitForTimeout(200); await chk('GP page'); await ctx.close(); }
 };
 
 (async () => {
