@@ -45,6 +45,7 @@ To go back: revert the release commit on `gh-pages`, or reset it to the tag.
 
 | Version | Date | `gh-pages` commit | Notes |
 |---|---|---|---|
+| 11.2.0 | 22 December 2026 | see `gh-pages` | My GP Notes: the page for the GP (shown first) and the waiting-room screen (`src/planner-v112.*`). Version wording removed from the pages people see. Rollback point: branch `rollback-v11.1.2` |
 | 11.1.2 | 20 December 2026 | `b9821dc` | Fix: My GP Notes bottom bar squeezed its count to one letter per line on phones about 360 px wide. Larger-text layout fixes. New `tests/phones.js`: a sweep of every main screen in Chrome, WebKit and Firefox at phone sizes. Rollback point: branch `rollback-v11.1.1` |
 | 11.1.1 | 20 December 2026 | `d741e58` | The lock also seals My GP Notes appointment notes (`src/planner-lock.js`) and closes by itself after a chosen time; phone layout fixes from a review. Rollback point: branch `rollback-v11.1.0` |
 | 11.1.0 | 20 December 2026 | `c6dda81` | Share, report QR code, photos for symptoms and the passport, optional passphrase lock (AES-GCM, key from PBKDF2), calendar reminders, tagged PDF, four guide pages. Rollback point: branch `rollback-v11.0.1` |

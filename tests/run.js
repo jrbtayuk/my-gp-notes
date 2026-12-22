@@ -748,6 +748,23 @@ T.v112_axe_and_fit = async () => {
     await chk('waiting form'); await page.locator('.wait12 input').first().fill('Knee pain stopping me working'); await page.getByRole('button', { name: 'Show my screen' }).click(); await page.waitForTimeout(200); await chk('waiting screen'); await page.getByRole('button', { name: 'Show the page for my GP' }).click(); await page.waitForTimeout(200); await chk('GP page'); await ctx.close(); }
 };
 
+T.v112_does_what_it_says = async () => {
+  const { ctx, page } = await ctxPage(); await ctx.grantPermissions(['clipboard-read', 'clipboard-write']); await page.addInitScript(() => { window.print = () => { window.__printed = (window.__printed || 0) + 1; }; });
+  const vis = () => page.evaluate(() => document.body.innerText);
+  await page.goto(BASE + 'gp-notes/'); await page.waitForTimeout(500); ok('no preview or version wording on the planner', !/preview|version \d/i.test(await vis()));
+  await page.goto(BASE + 'gp-notes/#waiting'); await page.waitForTimeout(400); const f = page.locator('.wait12 input[type=text]'); await f.nth(0).fill('Knee pain'); await f.nth(3).fill('Do I need a scan?'); await page.getByRole('button', { name: 'Show my screen' }).click(); await page.getByRole('button', { name: 'Show the page for my GP' }).click(); await page.waitForTimeout(200);
+  const save = async (n) => { const [d] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: n, exact: true }).click()]); return fs.readFileSync(await d.path(), 'latin1'); };
+  ok('Save as PDF makes a PDF', /^%PDF/.test(await save('Save as PDF'))); ok('Save a text copy makes a file with the notes', /Knee pain/.test(await save('Save a text copy')));
+  await page.getByRole('button', { name: 'Copy my notes' }).click(); await page.waitForTimeout(200); ok('Copy puts the notes on the clipboard', /Knee pain/.test(await page.evaluate(() => navigator.clipboard.readText())));
+  await page.getByRole('button', { name: 'Print my notes' }).click(); await page.waitForTimeout(200); ok('Print opens the print window with the notes', await page.evaluate(() => window.__printed === 1 && /Knee pain/.test(document.querySelector('#printArea').textContent)));
+  await page.emulateMedia({ media: 'print' }); ok('the printed page shows the notes and not the buttons', await page.evaluate(() => { const v = (e) => e && e.getClientRects().length > 0; return v(document.querySelector('#printArea .gp12')) && !v(document.querySelector('#app .btn')); })); await page.emulateMedia({ media: 'screen' });
+  await page.getByRole('button', { name: /Save this appointment to my history/ }).click(); await page.getByRole('button', { name: 'See my past appointments' }).click(); await page.waitForTimeout(200); ok('history shows the saved notes', /Knee pain/.test(await page.locator('.histpre').first().textContent()));
+  await page.waitForTimeout(2300); await page.reload(); await page.waitForTimeout(500); ok('notes come back after a reload', /Welcome back/.test(await page.textContent('#app')));
+  await page.evaluate(() => window.__gp.open('after')); await page.locator('select').first().selectOption('Two weeks'); ok('the reminder file is made and holds no answers', await (async () => { const x = await save('Save a calendar reminder file'); return /BEGIN:VCALENDAR/.test(x) && /Contact my GP surgery/.test(x) && !/Knee/.test(x); })());
+  await page.locator('#saveSw').uncheck(); await page.waitForTimeout(200); ok('turning saving off removes the saved notes', !(await ls(page, 'ttgp_draft')));
+  await page.goto(BASE + '#/about'); await page.waitForTimeout(400); ok('no version wording in the notebook', !/version \d/i.test(await vis())); ok('no errors', page._errs.length === 0, page._errs.join(' | ')); await ctx.close();
+};
+
 (async () => {
   browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
   for (const name of Object.keys(T)) { if (FILTER && !name.includes(FILTER)) continue; const n0 = results.length; try { await T[name](); } catch (e) { ok(name + ' ran to the end', false, String(e).slice(0, 400)); } const mine = results.slice(n0); console.log((mine.every((r) => r.pass) ? 'PASS ' : 'FAIL ') + name + ' (' + mine.filter((r) => r.pass).length + '/' + mine.length + ')'); }

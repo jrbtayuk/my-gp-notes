@@ -1,346 +1,36 @@
 {
- "when": "2026-12-22T16:34:14.283Z",
- "base": "http://localhost:8766/",
- "pass": 69,
- "total": 69,
+ "when": "2026-12-22T16:50:35.166Z",
+ "base": "http://localhost:8767/",
+ "pass": 7,
+ "total": 7,
  "results": [
   {
-   "name": "planner version meta is 11",
+   "name": "guide page medication-list: loads, one heading, real content, accessible, fits a phone",
    "pass": true,
    "detail": ""
   },
   {
-   "name": "fonts come from this site",
+   "name": "guide page symptom-diary: loads, one heading, real content, accessible, fits a phone",
    "pass": true,
    "detail": ""
   },
   {
-   "name": "opens the tick screen",
+   "name": "guide page health-passport: loads, one heading, real content, accessible, fits a phone",
    "pass": true,
    "detail": ""
   },
   {
-   "name": "count updates",
+   "name": "guide page carers: loads, one heading, real content, accessible, fits a phone",
    "pass": true,
    "detail": ""
   },
   {
-   "name": "notes are made",
+   "name": "the guides are in the sitemap",
    "pass": true,
    "detail": ""
   },
   {
-   "name": "planner PDF still works",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "autosave still writes the draft",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "welcome back after reload",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "no errors",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "a draft saved by version 10 is still read",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "#prepare opens the planner directly",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "the old hub tile opens the notebook",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "delete dialog says it removes the notebook too",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "planner “Delete everything” removes the notebook as well",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "no errors",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "framed planner still talks to its host page (ready, height, mode)",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "desktop: frame shows the v11 planner and fits its content",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "desktop: the page’s own failure notice stays hidden",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "desktop: planner opens full screen over the page",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "desktop: urgent help opens on screen inside the frame",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "desktop: Close returns to the page with the frame at content height",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "desktop: no errors in the staged page",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "phone: frame shows the v11 planner and fits its content",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "phone: the page’s own failure notice stays hidden",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "phone: planner opens full screen over the page",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "phone: urgent help opens on screen inside the frame",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "phone: Close returns to the page with the frame at content height",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "phone: no errors in the staged page",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "planner axe WCAG 2.2 AA, standard at 1280px",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "planner has no sideways scrolling, standard at 1280px",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "planner axe WCAG 2.2 AA, dark at 390px",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "planner has no sideways scrolling, dark at 390px",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "planner axe WCAG 2.2 AA, contrast at 390px",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "planner has no sideways scrolling, contrast at 390px",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "with several people the planner always says whose notes these are",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "the planner uses the notebook's region with no earlier-version key present",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "urgent help in the planner uses that number too",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "the tab's own choice of person is used",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "when that person is deleted elsewhere, the planner reloads without them",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "with one person there is no extra banner",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "turning the lock on seals the appointment notes and removes the readable copy",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "the notebook still knows there are notes in progress",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "the planner in the unlocked tab reads them",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "a change in the planner is sealed, never written readable",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "and is still there after a reload",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "a new tab is sent to the lock screen instead of the planner",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "after the passphrase it goes back to the planner with the notes",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "a backup made while unlocked carries the appointment notes",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "restoring with the lock on seals the restored appointment notes again",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "and the planner shows what was in the backup",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "“Lock now” clears this tab’s copy of the appointment notes",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "the lock closes by itself after 15 minutes unless changed",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "the chosen time is passed to the planner without anything private",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "a planner tab left longer than that asks for the passphrase again",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "and nothing was lost by the automatic lock",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "the notebook locks by itself when it has been left",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "turning the lock off writes the appointment notes back and removes the sealed copy",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "and the planner reads them as before",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "“Delete everything” in the planner removes the sealed notes",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "and leaves no key or copy in the tab",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "no errors",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "bottom bar at 360 px: the count reads on one or two lines and the bar stays short",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "bottom bar at 328 px: the count reads on one or two lines and the bar stays short",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "bottom bar at 300 px: the count reads on one or two lines and the bar stays short",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "bottom bar at 360 px, larger text: the count reads on one or two lines and the bar stays short",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "bottom bar at 412 px: the count reads on one or two lines and the bar stays short",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "with the lock on, the planner still keeps to the person who is open, without showing their name",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "and still uses the region chosen in the notebook",
+   "name": "a guide's button opens the right screen in the notebook",
    "pass": true,
    "detail": ""
   },
