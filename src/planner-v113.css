@@ -1,0 +1,41 @@
+
+/* ===== v11.3: after the appointment, first screen, and room to work at the largest text ===== */
+.way13{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));margin:1rem 0}
+.way13>.card{margin:0;align-content:space-between}
+.todo13 ul{margin:.3rem 0 1rem;padding-left:1.2rem}.todo13 li{margin:.35rem 0}.late13{font-weight:700}
+#phone13 .applane{margin:0;padding:0}
+.steps13{list-style:none;margin:0;padding:0}
+.steps13>li{border:1px solid var(--hair);border-radius:var(--rc);padding:.4rem .9rem .8rem;margin:.75rem 0}
+.steps13 input[type=text],.steps13 select{width:100%}
+.after13 input[type=date]{font:inherit;min-height:3rem;padding:.4rem .6rem;max-width:100%}
+.steps13 .row{align-items:center;margin-bottom:0}.steps13 .row .opt{flex:0 1 auto;margin:0}
+.two13{display:grid;gap:0 .9rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr))}
+.due13{font-weight:700;margin:.6rem 0 0}
+.done13 input[type=text]{text-decoration:line-through;color:var(--muted)}
+/* The bars keep a fixed, still-large size when the text grows, so the page underneath has the room */
+@media (max-width:34rem),(max-width:640px){
+ html[data-size="2"] .urgent,html[data-size="3"] .urgent{font-size:18px;padding:8px 12px;gap:4px 14px}
+ html[data-size="2"] .urgent span,html[data-size="3"] .urgent span{font-size:18px;hyphens:none;overflow-wrap:normal}
+ html[data-size="2"] header.top,html[data-size="3"] header.top{padding:8px 12px;gap:6px 8px;font-size:18px}
+ html[data-size="2"] header.top *,html[data-size="3"] header.top *{font-size:18px;line-height:1.2}
+ html[data-size="2"] header.top .btn,html[data-size="3"] header.top .btn{min-height:44px;padding:6px 12px;font-size:17px}
+ html[data-size="2"] .tbar,html[data-size="3"] .tbar{padding:8px 10px;gap:6px;border-radius:14px 14px 0 0}
+ html[data-size="2"] .tbar .cnt,html[data-size="3"] .tbar .cnt{font-size:17px;flex:1 1 100%;min-width:0;line-height:1.2}
+ html[data-size="2"] .tbar .btn,html[data-size="3"] .tbar .btn{font-size:17px;min-height:46px;padding:6px 8px;flex:1 1 0;white-space:nowrap}
+ html[data-size="2"] .tbar .btn.go,html[data-size="3"] .tbar .btn.go{flex:2 1 0}
+ html[data-size="2"] .urgent .btn,html[data-size="3"] .urgent .btn{font-size:18px;min-height:44px;padding:4px 6px}
+ html[data-size="2"] main,html[data-size="3"] main{padding-top:10px}
+ html[data-size="2"] #app .eyebrow,html[data-size="3"] #app .eyebrow{display:none}
+ /* button words stay whole */
+ html[data-size="3"] #app .btn{font-size:24px;padding-inline:10px;hyphens:none;overflow-wrap:normal}
+ html[data-size="3"] #app .tbar .btn{font-size:17px}
+ html[data-size="3"] #app .card{padding-inline:14px}
+ html[data-size="2"] .steps13 select,html[data-size="3"] .steps13 select,html[data-size="2"] .steps13 input[type=text],html[data-size="3"] .steps13 input[type=text]{font-size:20px;padding:10px 8px;min-height:52px}
+ html[data-size="3"] .steps13>li{padding-inline:8px}
+}
+@media (max-width:350px){
+ html[data-size="2"] header.top .by,html[data-size="3"] header.top .by{display:none}
+ html[data-size="2"] header.top .mk,html[data-size="3"] header.top .mk{width:44px;height:36px}
+ html[data-size="2"] header.top .btn:not(.brand),html[data-size="3"] header.top .btn:not(.brand){font-size:15px;padding:4px 8px}
+ html[data-size="2"] .tbar .btn,html[data-size="3"] .tbar .btn,html[data-size="2"] #app .tbar .btn,html[data-size="3"] #app .tbar .btn{font-size:16px;padding:4px 5px;flex:1 1 auto}
+}

@@ -17,7 +17,7 @@ rep("font-src data:;", "font-src 'self' data:;")
 # fonts: the four embedded files go; the same faces now come from this site's own font files (shared with the notebook)
 before = len(s); s, k = re.subn(r'@font-face\{[^}]*url\(data:[^}]*\}', '', s)
 if k != 4: raise SystemExit(f'expected 4 embedded fonts, found {k}')
-css = (root / 'src/planner-v11.css').read_text(encoding='utf-8') + (root / 'src/planner-v112.css').read_text(encoding='utf-8')
+css = (root / 'src/planner-v11.css').read_text(encoding='utf-8') + (root / 'src/planner-v112.css').read_text(encoding='utf-8') + (root / 'src/planner-v113.css').read_text(encoding='utf-8')
 i = s.index('</style>'); s = s[:i] + css + s[i:]
 # markup
 rep('aria-label="My GP Notes by Taylor Tailored"><svg', 'aria-label="My GP Notes, part of Taylor Tailored Health"><svg')
@@ -56,7 +56,7 @@ rep('h("button",{class:"btn "+(full?"sec":""),type:"button","aria-pressed":full?
     'h("button",{class:"btn "+(full==="gp"?"":"sec"),type:"button","aria-pressed":full==="gp"?"true":"false",onclick:function(){sub.full="gp";route()}},"For my GP"),h("button",{class:"btn "+(full===false?"":"sec"),type:"button","aria-pressed":full===false?"true":"false",onclick:function(){sub.full=false;route()}},"Quick summary")')
 rep('h("button",{class:"btn "+(full?"":"sec"),type:"button","aria-pressed":full?"true":"false",onclick', 'h("button",{class:"btn "+(full===true?"":"sec"),type:"button","aria-pressed":full===true?"true":"false",onclick')
 rep('add("My GP appointment notes \\u2013 "+(full?"full summary":"quick summary"),1', 'add(full==="gp"?"For my GP":"My GP appointment notes \\u2013 "+(full?"full summary":"quick summary"),1')
-js = (root / 'src/planner-v11.js').read_text(encoding='utf-8') + (root / 'src/planner-v112.js').read_text(encoding='utf-8')
+js = (root / 'src/planner-v11.js').read_text(encoding='utf-8') + (root / 'src/planner-v112.js').read_text(encoding='utf-8') + (root / 'src/planner-v113.js').read_text(encoding='utf-8')
 rep('\nwindow.__gp={', js + '\nwindow.__gp={save:function(){lastSaved="";autosave()},open:function(m){sub={};mode=m;route()},')
 out.parent.mkdir(parents=True, exist_ok=True); out.write_text(s, encoding='utf-8')
 print(f'planner {ver}: {n_total[0]} patches, {len(s.encode("utf-8")):,} bytes (was 335,100)')

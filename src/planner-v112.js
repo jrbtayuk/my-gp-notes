@@ -44,6 +44,7 @@ function gpBrief(){
   line(de,"Feels",(s.feel||[]).map(lcf).join(", "));line(de,"Worse with",(s.worse||[]).map(ans12).join(", "));line(de,"Helped by",(s.helps||[]).map(ans12).join(", "));
   line(de,"How much it troubles me",s.trouble?ans12(s.trouble):"");line(de,"Noticed with it",(s.prompts||[]).map(function(x){return lcf(x.replace(/\?$/,""))}).join("; "));
   line(de,"In my own words",s.note?clip12(s.note):"");line(de,"Reported by",s.reporter?lcf(s.reporter):"")}
+ line(de,"Agreed before, not done yet",openSteps().map(stepText).join("; "));
  line(de,"Already tried",S.tried.map(lcf).join(", "),"tried");
  line(de,"Seen or tested already",S.care.map(function(v){return [v.who,v.what.join(", "),v.outcome.join(", "),v.when].filter(Boolean).join(", ")}).join("; "),"care");
  if(!hist)line(de,"Conditions",S.conds.map(function(x){return x.name+(x.status?" ("+x.status.toLowerCase()+")":"")}).join(", "));
@@ -125,8 +126,5 @@ var _route112=route;route=function(){if(mode==="wait")return waitView();wakeOff(
 /* words typed in the waiting room are kept as a choice in the "My top three" lists on the tick screen */
 var _tick112=tickView;tickView=function(){_tick112();$$("#app select").forEach(function(s){if(!/^t3/.test(s.id))return;var i=$$("#app select").filter(function(x){return /^t3/.test(x.id)}).indexOf(s),v=S.top3[i];
  if(v&&s.value!==v){s.append(h("option",{value:v},v));s.value=v}})};
-/* the way in from the first screen, and a direct address: gp-notes/#waiting */
-function decor12(){var hero=$(".landhero",app);if(!hero||$("#wait12",app))return;hero.insertAdjacentElement("afterend",h("section",{class:"card way12",id:"wait12","aria-labelledby":"h2w12"},h("div",{},h("h2",{id:"h2w12"},"In the waiting room now?"),h("p",{},"Pick your top three in about a minute and show them on one large screen.")),h("button",{class:"btn sec",type:"button",onclick:openWait},"Start the one-minute version")))}
-var _home112=home;home=function(){_home112();decor12()};
 function wait112(){if(location.hash!=="#waiting")return;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}openWait()}
-window.addEventListener("hashchange",wait112);if(mode==="home")decor12();wait112();
+window.addEventListener("hashchange",wait112);wait112();

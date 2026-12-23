@@ -1,6 +1,6 @@
 {
   "name": "taylor-tailored-health",
-  "version": "11.2.0",
+  "version": "11.3.0",
   "private": true,
   "description": "Taylor Tailored Health: a local-first health notebook and the My GP Notes appointment planner. Static site, no server.",
   "scripts": {
